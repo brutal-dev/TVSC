@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Screen Control</string>
+    <string name="zone_screen">Tela</string>
+    <string name="zone_night">Conforto noturno</string>
+    <string name="zone_sched">Agendamento</string>
+    <string name="bright_label">Brilho (escurecimento)</string>
+    <string name="bright_hint">Use as setas para ajustar</string>
+    <string name="night_label">Modo noturno</string>
+    <string name="filter_label">Intensidade do filtro</string>
+    <string name="sched_on">Ativar</string>
+    <string name="on">Ativado</string>
+    <string name="off">Desativado</string>
+    <string name="start">Início</string>
+    <string name="end">Término</string>
+    <string name="win_night">Intensidade noturna</string>
+    <string name="win_bright">Brilho na janela</string>
+    <string name="warn_slider_sched">Ajuste dos sliders disponível com o agendamento ativado</string>
+    <string name="warn_slider_night">Ajuste do filtro disponível com o modo noturno ativado</string>
+    <string name="save">Salvar</string>
+    <string name="banner_title">Permissão de sobreposição necessária</string>
+    <string name="banner_body">O app precisa da permissão de sobreposição para aplicar os efeitos.</string>
+    <string name="open_settings">Abrir configurações</string>
+    <string name="recheck">Verificar novamente</string>
+    <string name="dialog_title">Permissão de sobreposição</string>
+    <string name="dialog_body">Em um dispositivo real, isto abriria as configurações do Android TV. No protótipo, simule a concessão.</string>
+    <string name="grant">Conceder permissão</string>
+    <string name="cancel">Cancelar</string>
+    <string name="chip_active">Ativo</string>
+    <string name="chip_inactive">Inativo</string>
+    <string name="footer">Setas = navegar · OK = selecionar · OK no slider: ajustar · Voltar = sair</string>
+    <string name="toast_saved">Agendamento salvo</string>
+    <string name="toast_invalid_window">Janela inválida: início igual ao término</string>
+    <string name="toast_night_on">Modo noturno ativado</string>
+    <string name="toast_night_off">Modo noturno desativado</string>
+    <string name="toast_sched_on">Agendamento ativado</string>
+    <string name="toast_sched_off">Agendamento desativado</string>
+    <string name="toast_perm_granted">Permissão de sobreposição concedida</string>
+    <string name="toast_perm_denied">Permissão de sobreposição ainda negada</string>
+</resources>

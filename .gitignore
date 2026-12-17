@@ -1,0 +1,17 @@
+# Build artifacts
+.gradle/
+.kotlin/
+build/
+*/build/
+captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Machine-specific
+local.properties
+.idea/
+
+# Release artifacts (publicados via GitHub Releases, não no git)
+dist/

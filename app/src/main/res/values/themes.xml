@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      D-11: AppCompatActivity exige tema Theme.AppCompat (o backport de locale do
+      AppCompat em API < 33 só é aplicado a delegates ativos). windowBackground
+      navy e accent preservados; a UI é 100% Compose (tokens da Etapa 2).
+    -->
+    <style name="Theme.TVSC" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#10182B</item>
+        <item name="colorPrimary">#FFC24B</item>
+        <item name="android:colorPrimary">#FFC24B</item>
+    </style>
+</resources>

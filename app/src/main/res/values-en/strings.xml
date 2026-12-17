@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Screen Control</string>
+    <string name="zone_screen">Screen</string>
+    <string name="zone_night">Night comfort</string>
+    <string name="zone_sched">Schedule</string>
+    <string name="bright_label">Brightness (dimming)</string>
+    <string name="bright_hint">Use the arrows to adjust</string>
+    <string name="night_label">Night mode</string>
+    <string name="filter_label">Filter intensity</string>
+    <string name="sched_on">Enable</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="start">Start</string>
+    <string name="end">End</string>
+    <string name="win_night">Night intensity</string>
+    <string name="win_bright">Brightness in window</string>
+    <string name="warn_slider_sched">Sliders adjustable when schedule is enabled</string>
+    <string name="warn_slider_night">Filter adjustable when night mode is enabled</string>
+    <string name="save">Save</string>
+    <string name="banner_title">Overlay permission required</string>
+    <string name="banner_body">The app needs the overlay permission to apply the effects.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="recheck">Check again</string>
+    <string name="dialog_title">Overlay permission</string>
+    <string name="dialog_body">On a real device, this would open the Android TV settings. In the prototype, simulate the grant.</string>
+    <string name="grant">Grant permission</string>
+    <string name="cancel">Cancel</string>
+    <string name="chip_active">Active</string>
+    <string name="chip_inactive">Inactive</string>
+    <string name="footer">Arrows = navigate · OK = select · OK on slider: adjust · Back = exit</string>
+    <string name="toast_saved">Schedule saved</string>
+    <string name="toast_invalid_window">Invalid window: start equals end</string>
+    <string name="toast_night_on">Night mode on</string>
+    <string name="toast_night_off">Night mode off</string>
+    <string name="toast_sched_on">Schedule on</string>
+    <string name="toast_sched_off">Schedule off</string>
+    <string name="toast_perm_granted">Overlay permission granted</string>
+    <string name="toast_perm_denied">Overlay permission still denied</string>
+</resources>

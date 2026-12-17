@@ -1,0 +1,144 @@
+package dev.tvsc
+
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import dev.tvsc.ui.hub.HubEvent
+import dev.tvsc.ui.hub.HubUiState
+import dev.tvsc.ui.hub.HubViewModel
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import android.os.Looper
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w960dp-h540dp-xhdpi")
+class HubViewModelTest {
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule()
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /** DataStore roda em thread de IO real: espera o estado converge. */
+    private fun await(timeoutMs: Long = 5000, predicate: () -> Boolean): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (predicate()) return true
+            Thread.sleep(25)
+        }
+        return predicate()
+    }
+
+    @Test
+    fun `brightness e clampado (RN-03)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        vm.setBrightness(150)
+        assertTrue(await { vm.state.value.settings.brightness == 100 })
+        assertEquals(100, vm.state.value.settings.brightness)
+    }
+
+    @Test
+    fun `stepStart recua 30 minutos (RF-03)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        val before = vm.state.value.settings.startMinutes
+        vm.stepStart(-30)
+        assertTrue(await { vm.state.value.settings.startMinutes == before - 30 })
+        assertEquals(before - 30, vm.state.value.settings.startMinutes)
+    }
+
+    @Test
+    fun `toggle noturno emite evento de notificacao flutuante (RF-10)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        val events = mutableListOf<HubEvent>()
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            vm.events.toList(events)
+        }
+        vm.toggleNight()
+        assertTrue(await { vm.state.value.settings.nightEnabled })
+        assertTrue(await { events.contains(HubEvent.NightOn) }, "evento NightOn deveria ser emitido")
+        job.cancel()
+    }
+
+    @Test
+    fun `toggleSchedule ativa e reschedula (RF-03 e RF-04)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        vm.toggleSchedule()
+        assertTrue(await { vm.state.value.settings.scheduleEnabled })
+    }
+
+    @Test
+    fun `intensidade noturna ajusta imediato e clampa (RF-02, RN-03)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        vm.toggleNight()
+        assertTrue(await { vm.state.value.settings.nightEnabled })
+        vm.setNightIntensity(30)
+        assertTrue(await { vm.state.value.settings.nightIntensity == 30 })
+        vm.setNightIntensity(150)
+        assertTrue(await { vm.state.value.settings.nightIntensity == 100 })
+    }
+
+    @Test
+    fun `stepEnd recua 30 minutos sem passar da meia-noite (RF-03)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        val before = vm.state.value.settings.endMinutes
+        vm.stepEnd(-30)
+        assertTrue(await { vm.state.value.settings.endMinutes == before - 30 })
+    }
+
+    @Test
+    fun `persistencia entre sessoes (RF-06)`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val vm1 = HubViewModel(app)
+        assertTrue(await { !vm1.state.value.loading })
+        vm1.setBrightness(66)
+        assertTrue(await { vm1.state.value.settings.brightness == 66 })
+        // "reinício": nova instância do VM lê o DataStore de novo
+        val vm2 = HubViewModel(app)
+        assertTrue(await { !vm2.state.value.loading })
+        assertEquals(66, vm2.state.value.settings.brightness)
+    }
+
+    @Test
+    fun `idioma salvo persiste entre sessoes (RF-07)`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val vm = HubViewModel(app)
+        assertTrue(await { !vm.state.value.loading })
+        vm.setLocale("en")
+        assertTrue(await { vm.state.value.settings.locale == "en" })
+        val vm2 = HubViewModel(app)
+        assertTrue(await { !vm2.state.value.loading })
+        assertEquals("en", vm2.state.value.settings.locale)
+    }
+
+    @Test
+    fun `interacao responde em menos de 200 ms (RNF-01)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        val latencies = mutableListOf<Long>()
+        repeat(5) { i ->
+            val target = (i * 7 + 11) % 100
+            val t0 = System.nanoTime()
+            vm.setBrightness(target)
+            val ok = await(timeoutMs = 2000) { vm.state.value.settings.brightness == target }
+            val ms = (System.nanoTime() - t0) / 1_000_000
+            latencies += ms
+            assertTrue(ok, "brightness não converge para $target")
+        }
+        val median = latencies.sorted()[latencies.size / 2]
+        println("LATENCIA interacoes ms: $latencies (mediana $median)")
+        assertTrue(median < 200, "latência mediana $median ms acima de 200 ms (RNF-01)")
+    }
+}

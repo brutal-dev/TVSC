@@ -1,0 +1,135 @@
+package dev.tvsc.ui.hub
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import dev.tvsc.core.Effects
+import dev.tvsc.core.Policy
+import dev.tvsc.core.Schedule
+import dev.tvsc.core.Settings
+import dev.tvsc.effects.EffectsController
+import dev.tvsc.schedule.ScheduleController
+import dev.tvsc.settings.SettingsRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.launch
+
+/** Eventos de notificação flutuante (Toast) — RF-10: retorno ao usuário. */
+sealed class HubEvent {
+    data object NightOn : HubEvent()
+    data object NightOff : HubEvent()
+    data object ScheduleOn : HubEvent()
+    data object ScheduleOff : HubEvent()
+    data object Saved : HubEvent()
+    data object InvalidWindow : HubEvent()
+    data class Permission(val granted: Boolean) : HubEvent()
+}
+
+data class HubUiState(
+    val settings: Settings = Settings(),
+    val overlayGranted: Boolean = false,
+    val windowActive: Boolean = false,
+    val applied: Effects = Effects(0, false, 0),
+    val loading: Boolean = true,
+)
+
+/** Estado único do hub; orquestra repo + effects + schedule (ADR-006: sem DI, um VM por tela). */
+class HubViewModel(app: Application) : AndroidViewModel(app) {
+
+    private val repo = SettingsRepository(app)
+    // D-14r14: overlay singleton por processo (ver companion de EffectsController).
+    private val effects = EffectsController.instance(app)
+    private val mutateMutex = kotlinx.coroutines.sync.Mutex()
+    private val _state = MutableStateFlow(HubUiState())
+    val state: StateFlow<HubUiState> = _state
+
+    /** RF-10: eventos para notificações flutuantes (replay=1: collector nunca perde o último). */
+    private val _events = MutableSharedFlow<HubEvent>(replay = 1, extraBufferCapacity = 8)
+    val events: SharedFlow<HubEvent> = _events.asSharedFlow()
+
+    init { refresh(initial = true) }
+
+    private fun refresh(initial: Boolean = false) {
+        viewModelScope.launch {
+            if (initial) repo.load()
+            val s = repo.settings.value.clamped()
+            val now = ScheduleController.nowMinutes()
+            val inWindow = s.scheduleEnabled && Schedule.isInWindow(s.startMinutes, s.endMinutes, now)
+            val manual = Effects(s.brightness, s.nightEnabled, s.nightIntensity)
+            val applied = if (inWindow) Effects(s.windowBrightness, true, s.windowNightIntensity) else manual
+            effects.apply(applied)
+            _state.update {
+                it.copy(
+                    settings = s,
+                    overlayGranted = android.provider.Settings.canDrawOverlays(getApplication()),
+                    windowActive = inWindow,
+                    applied = applied,
+                    loading = false,
+                )
+            }
+        }
+    }
+
+    private fun mutate(fn: (Settings) -> Settings, event: (() -> HubEvent)? = null) {
+        viewModelScope.launch {
+            // D-14r14: mutações serializadas — repetição de ←/→ (tecla segurada)
+            // ou chamadas rápidas em paralelo liam o mesmo snapshot e uma
+            // sobrescrevia a outra (passo perdido).
+            mutateMutex.withLock {
+                repo.save(fn(repo.settings.value))
+                ScheduleController.reschedule(getApplication(), repo.settings.value)
+                event?.let { _events.emit(it()) }
+                refresh()
+            }
+        }
+    }
+
+    fun setBrightness(v: Int) = mutate(fn = { it.copy(brightness = v) })
+    fun setNightIntensity(v: Int) = mutate(fn = { it.copy(nightIntensity = v) })
+    fun toggleNight() = mutate(
+        fn = { it.copy(nightEnabled = !it.nightEnabled) },
+        event = { if (repo.settings.value.nightEnabled) HubEvent.NightOn else HubEvent.NightOff },
+    )
+    fun toggleSchedule() = mutate(
+        fn = { it.copy(scheduleEnabled = !it.scheduleEnabled) },
+        event = { if (repo.settings.value.scheduleEnabled) HubEvent.ScheduleOn else HubEvent.ScheduleOff },
+    )
+    fun stepStart(delta: Int) = mutate(fn = { it.copy(startMinutes = dev.tvsc.core.stepTime(it.startMinutes, delta)) })
+    fun stepEnd(delta: Int) = mutate(fn = { it.copy(endMinutes = dev.tvsc.core.stepTime(it.endMinutes, delta)) })
+    fun setWindowNight(v: Int) = mutate(fn = { it.copy(windowNightIntensity = v) })
+    fun setWindowBrightness(v: Int) = mutate(fn = { it.copy(windowBrightness = v) })
+
+    /** RF-03: grava e reschedula; RF-10: notifica salvo (ou janela inválida). */
+    fun save() {
+        viewModelScope.launch {
+            repo.save(repo.settings.value)
+            ScheduleController.reschedule(getApplication(), repo.settings.value)
+            val s = repo.settings.value
+            _events.emit(if (s.startMinutes == s.endMinutes) HubEvent.InvalidWindow else HubEvent.Saved)
+            refresh()
+        }
+    }
+
+    fun setLocale(tag: String) {
+        viewModelScope.launch {
+            repo.save(repo.settings.value.copy(locale = tag))
+            androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                androidx.core.os.LocaleListCompat.forLanguageTags(tag),
+            )
+            refresh()
+        }
+    }
+
+    /** RF-10: ao verificar permissão, notifica o resultado (concedida/negada). */
+    fun recheck() {
+        viewModelScope.launch {
+            refresh()
+            _events.emit(HubEvent.Permission(android.provider.Settings.canDrawOverlays(getApplication())))
+        }
+    }
+}
