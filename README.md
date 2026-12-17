@@ -13,6 +13,8 @@
   <img src="https://img.shields.io/badge/WCAG-2.2%20AA-1F6FEB?style=flat-square" alt="WCAG 2.2 AA">
   <img src="https://img.shields.io/badge/i18n-pt--BR%20%2B%20EN-4DA3FF?style=flat-square" alt="pt-BR + English">
   <img src="https://img.shields.io/badge/privacy-no%20internet%20or%20telemetry-lightgrey?style=flat-square" alt="No internet, no telemetry">
+  <img src="https://img.shields.io/badge/license-MIT-2EA44F?style=flat-square" alt="MIT License">
+  <img src="https://img.shields.io/badge/PRs-welcome-EA4AAA?style=flat-square" alt="PRs welcome">
 </p>
 
 Android TV **9+ (API 28+)** app that adjusts on-screen visual comfort through a **dark overlay** (no root): dimming brightness, night mode (warm filter with intensity) and time-window scheduling with its own effects inside the window. 100% **D-pad** navigable (remote control), **pt-BR and English** interface, dark theme with WCAG 2.2 AA contrast, **no internet and no telemetry**.
@@ -76,3 +78,7 @@ gradlew.bat :app:testDebugUnitTest :core:test :app:assembleDebug :app:lintDebug
 ```
 
 52 unit tests (Robolectric/compose-test), 0 failures at release 1.0.0 (post-SDLC rounds D-07…D-20 included).
+
+## License
+
+TVSC is licensed under the [MIT License](LICENSE) — free to use, modify and distribute, with no warranty.

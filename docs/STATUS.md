@@ -12,6 +12,7 @@
 - **Stage 6 (QA):** `docs/06-testing.md` — complete matrix, 36 tests 0 failures, defects D-01..D-06 fixed; manual script §3 pending hardware (acceptance recorded).
 - **Stage 7 (Security):** `docs/07-security.md` — approved; **risks S-01/S-02/S-03 accepted by the user (2026-12-16)**; no high/critical failure.
 - **Post-release rounds 5–6 (2026-12-17, user approval):** render set refreshed to the current UI on the TV emulator; GitHub About, release notes and doc filenames in English.
+- **Post-release round 7 (2026-12-17, user approval):** open-source package — MIT `LICENSE`, README badges + License section, profile README updated with TVSC.
 
 ## Stage 5 — implemented (history)
 - Tokens (`ui/theme/Tokens.kt`) and components with default/hover (focus)/pressed/selected states (`ui/components/Controls.kt`, `Icons.kt`).
@@ -124,6 +125,15 @@ User approval after round 5: rename the Portuguese doc filenames to English and 
 - References updated in README, STATUS, doc cross-references and the v1.0.0 release notes (GitHub). `02-ux-ui.md` and `STATUS.md` were already English; `docs/screenshots/etapa-5/` kept as-is (historical directory name referenced by README/docs/tests).
 - No code change needed: comments cite docs only by the unchanged `02-ux-ui.md` path or ADR numbers.
 
+## Post-release round 7 (2026-12-17): open-source package (MIT license + badges + profile)
+
+User question: is it worth carrying an open-source identity across the repo portfolio (FOHCC MIT, Refrata4TV GPL-3.0, TVSC without license)? Decision: yes — user approved the full package with **MIT** for TVSC.
+
+- `LICENSE` added (MIT, © 2026 Caique Rodrigues Soares — name taken from the user's profile README); GitHub now shows the license on the repo page.
+- README: `license-MIT` and `PRs-welcome` badges added to the badge row; `## License` section added at the end.
+- Profile README (`brutal-dev/brutal-dev`): TVSC added to Featured projects (pin card + description line) and an `OPEN SOURCE` badge added to the profile badge row (`TVSC | FOHCC | Refrata4TV`).
+- Rationale recorded: badges are cosmetic; the license is what makes the project formally open source. Portfolio licenses now: TVSC MIT, FOHCC MIT, Refrata4TV GPL-3.0 (upstream constraint).
+
 ## Open items
 - [x] **Retest on the TV** by the user (2026-12-17): approved — "everything working as expected" (positional/symmetric D-pad ↑/↓ navigation, toasts, language, overlay).
 - [x] **Release 1.0.0 on GitHub** (2026-12-17): public repo `brutal-dev/TVSC`, push of `main` (5 commits) and release `v1.0.0` with `TVSC-1.0.0-debug.apk` + installation instructions via LocalSend in the README and the release notes.
@@ -135,4 +145,4 @@ User approval after round 5: rename the Portuguese doc filenames to English and 
 - [ ] Optional (not created): local release checklist — offer on demand.
 
 ## Next step
-- Release 1.0.0 **published**; repo polished (English README with icon/badges, all docs in English, 13 topics); rounds 5–6 pushed (render set refreshed to the current UI; GitHub About + release notes in English; doc filenames in English); **session closed with user approval (2026-12-17)**. Future sessions: user review of D-10 and of rounds 2–6 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants). No steps inside the SDLC (closed at Stage 7).
+- Release 1.0.0 **published**; repo polished (English README with icon/badges, all docs in English, 13 topics); rounds 5–7 pushed (render set refreshed to the current UI; GitHub About + release notes in English; doc filenames in English; MIT license + open-source badges + profile README); **session closed with user approval (2026-12-17)**. Future sessions: user review of D-10 and of rounds 2–6 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants). No steps inside the SDLC (closed at Stage 7).
