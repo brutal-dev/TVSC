@@ -106,6 +106,14 @@ User feedback after the release: app icon missing at the top of the repository; 
 - **Tags/topics added to the repo (13):** android-tv, android, kotlin, jetpack-compose, tv-app, overlay, brightness, night-mode, scheduler, accessibility, localization, dpad, wcag. The git tag `v1.0.0` already exists with the release.
 - **Documentation language policy:** all repository documentation is now in English; future updates (including STATUS) must be written in English.
 
+## Post-release round 5 (2026-12-17): screenshot refresh + repo About in English
+
+User request: the remote repo was pushed with stale screenshots (stage-5 three-column layout, prototype-era dialog card); the documentation language looked divergent; the GitHub About section was still in Portuguese.
+
+- **Documentation language verified — no divergence found:** README and all docs (`01-requisitos`, `02-ux-ui`, `03-arquitetura`, `06-testes`, `07-seguranca`, ADR-001..007, STATUS) are 100% English since commits `c94a2b5`/`f174a4b`/`1d97582`; local `main` and `origin/main` are the same SHA. The only Portuguese left is verbatim identifiers (test names/testTags in backticks, file paths, quoted Figma frame names, quoted user bug reports), preserved by the translation policy.
+- **Render set refreshed** on the Android TV emulator (`tvtest`, 1920×1080 @320, API 30 x86, D-pad via `adb input keyevent`) with the current UI (strips D-14, focus rings D-13, D-17 dialog body, RF-10 footer): `hub-pt.png` (overlay permission granted, defaults 0%/off/off, window 70/30), `hub-en.png` (EN), `hub-agendamento-ativo.png` (schedule enabled, chip Active, window sliders enabled, focus on Enable), `dialog-permissao.png` (current dialog card over the scrimmed hub). Same filenames/paths — README and doc references unchanged. `probe-seg.png` left untouched (orphan audit probe, not referenced by any doc).
+- **GitHub About description translated to English:** "Android TV 9+ app: screen dimming overlay, night mode and time-window scheduling. D-pad, pt-BR/EN, WCAG 2.2 AA, no root, no internet."
+
 ## Open items
 - [x] **Retest on the TV** by the user (2026-12-17): approved — "everything working as expected" (positional/symmetric D-pad ↑/↓ navigation, toasts, language, overlay).
 - [x] **Release 1.0.0 on GitHub** (2026-12-17): public repo `brutal-dev/TVSC`, push of `main` (5 commits) and release `v1.0.0` with `TVSC-1.0.0-debug.apk` + installation instructions via LocalSend in the README and the release notes.
@@ -117,4 +125,4 @@ User feedback after the release: app icon missing at the top of the repository; 
 - [ ] Optional (not created): local release checklist — offer on demand.
 
 ## Next step
-- Release 1.0.0 **published** and repo polished (English README with icon/badges, all docs in English, 13 topics). No pending push steps. Remaining: review of D-10 and of rounds 2–4 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants); optional file renames to English names if desired. No steps inside the SDLC (closed at Stage 7).
+- Release 1.0.0 **published**; repo polished (English README with icon/badges, all docs in English, 13 topics); round 5 pushed (render set refreshed to the current UI + GitHub About in English). Remaining: user review of D-10 and of rounds 2–5 in the docs; confirmation of which "documentation divergence" the user saw (files are already English — possibly the Portuguese filenames or the stale About); F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants); optional file renames to English names if desired. No steps inside the SDLC (closed at Stage 7).
