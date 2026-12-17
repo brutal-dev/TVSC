@@ -97,6 +97,15 @@ The user's retest of round 3 reported 2 issues; fixed and recorded as D-20.
 - **D-20b (user bug: "language switch works but the confirmation notice is missing"):** there was no event/toast when switching the language (all the other RF-10 had them). New `HubEvent.LocaleChanged(tag)` emitted by `setLocale` **before** `setApplicationLocales` (the switch recreates the Activity; with `replay=0` an event emitted afterwards could be lost — the old Activity's collector would be canceled before the new one subscribes). The toast is displayed **in the target language**: application context with `Configuration` set for the new locale (survives the recreation — system window, not the Activity's). Strings `toast_locale_changed` pt ("Idioma alterado") / en ("Language changed"). New `HubViewModelTest` ("troca de idioma emite confirmacao no idioma de destino").
 - Gate: **52 tests, 0 failures** (app 34 + core 18) + lint + `assembleDebug`.
 
+## Post-release repo polish (2026-12-17)
+
+User feedback after the release: app icon missing at the top of the repository; documentation must be in English; badges and tags requested.
+
+- **README (English):** app icon (`prototype/icon-export.png`) centered at the top; 8 shields.io badges (release v1.0.0, Android TV API 28+, Kotlin 2.2.0, Jetpack Compose, 52 tests passing, WCAG 2.2 AA, i18n pt-BR + EN, no internet/telemetry — URLs verified to render); hub screenshots (pt/en); LocalSend install instructions kept (English).
+- **Documentation fully translated to English:** `docs/01-requisitos.md`, `02-ux-ui.md`, `03-arquitetura.md`, `06-testes.md`, `07-seguranca.md`, `adr/ADR-001..007` and `docs/STATUS.md`. Identifiers preserved verbatim (RF/RNF/RN codes, D-xx/D-14rN rounds, ADR numbers, test names/testTags in backticks, screenshot paths, colors, coordinates, commands, dates). **Filenames kept as-is** to preserve existing links/references; renaming to English names would be a separate step if desired.
+- **Tags/topics added to the repo (13):** android-tv, android, kotlin, jetpack-compose, tv-app, overlay, brightness, night-mode, scheduler, accessibility, localization, dpad, wcag. The git tag `v1.0.0` already exists with the release.
+- **Documentation language policy:** all repository documentation is now in English; future updates (including STATUS) must be written in English.
+
 ## Open items
 - [x] **Retest on the TV** by the user (2026-12-17): approved — "everything working as expected" (positional/symmetric D-pad ↑/↓ navigation, toasts, language, overlay).
 - [x] **Release 1.0.0 on GitHub** (2026-12-17): public repo `brutal-dev/TVSC`, push of `main` (5 commits) and release `v1.0.0` with `TVSC-1.0.0-debug.apk` + installation instructions via LocalSend in the README and the release notes.
@@ -108,4 +117,4 @@ The user's retest of round 3 reported 2 issues; fixed and recorded as D-20.
 - [ ] Optional (not created): local release checklist — offer on demand.
 
 ## Next step
-- Release 1.0.0 **published** (public repo + APK in the release). No pending push steps. Remaining: review of D-10 and of rounds 2–4 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants). No steps inside the SDLC (closed at Stage 7).
+- Release 1.0.0 **published** and repo polished (English README with icon/badges, all docs in English, 13 topics). No pending push steps. Remaining: review of D-10 and of rounds 2–4 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants); optional file renames to English names if desired. No steps inside the SDLC (closed at Stage 7).
