@@ -28,6 +28,9 @@ sealed class HubEvent {
     data object Saved : HubEvent()
     data object InvalidWindow : HubEvent()
     data class Permission(val granted: Boolean) : HubEvent()
+    /** D-20 (bug do usuário): confirmação ao trocar o idioma. Carrega o tag do
+     *  NOVO idioma para o toast ser exibido no idioma de destino. */
+    data class LocaleChanged(val tag: String) : HubEvent()
 }
 
 data class HubUiState(
@@ -124,6 +127,13 @@ class HubViewModel(app: Application) : AndroidViewModel(app) {
     fun setLocale(tag: String) {
         viewModelScope.launch {
             repo.save(repo.settings.value.copy(locale = tag))
+            // D-20 (bug do usuário: troca de idioma sem confirmação): emite o
+            // evento ANTES de setApplicationLocales — a troca recria a Activity e,
+            // com replay=0, um evento emitido depois poderia ser perdido (o
+            // collector da Activity antiga seria cancelado antes do novo assinar).
+            // O toast usa contexto de aplicação + idioma de destino, sobrevivendo
+            // à recriação (janela de sistema, não da Activity).
+            _events.emit(HubEvent.LocaleChanged(tag))
             androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
                 androidx.core.os.LocaleListCompat.forLanguageTags(tag),
             )

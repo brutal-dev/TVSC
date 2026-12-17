@@ -94,6 +94,11 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
     // D-14r11: qual slider da linha 3 está focado (0 = Intensidade noturna,
     // 1 = Brilho na janela); usado pelo grafo ↑/↓ entre os dois.
     var schedSub by remember { mutableStateOf(0) }
+    // D-20 (bug do usuário: ↓ de Salvar caía em Intensidade noturna): a linha de
+    // agendamento (linha 2) tem controles à esquerda (Ativar/Início/Término) e
+    // à direita (Salvar); ↓ desce para o slider CORRESPONDENTE da linha 3.
+    // flag marca qual dos dois está focado (observador no wrapper do Salvar).
+    var topRightFocused by remember { mutableStateOf(false) }
     // D-14r: o retry de foco inicial NÃO pode roubar o foco depois que a linha 0
     // já foi focada (senão a navegação do usuário nos primeiros ~1s era revertida).
     var row0Focused by remember { mutableStateOf(false) }
@@ -130,6 +135,15 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
     // RF-10: notificações flutuantes para os eventos do VM.
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
+            // D-20: o toast do locale usa o idioma DE DESTINO — a troca recria a
+            // Activity, então resolve a string com um contexto de aplicação
+            // configurado para o novo idioma (sobrevive à recriação; janela de
+            // sistema, não da Activity).
+            val toastContext: Context? = if (event is HubEvent.LocaleChanged) {
+                val conf = android.content.res.Configuration(context.resources.configuration)
+                conf.setLocale(java.util.Locale.forLanguageTag(event.tag))
+                context.applicationContext.createConfigurationContext(conf)
+            } else null
             val msgRes = when (event) {
                 HubEvent.NightOn -> R.string.toast_night_on
                 HubEvent.NightOff -> R.string.toast_night_off
@@ -137,6 +151,7 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                 HubEvent.ScheduleOff -> R.string.toast_sched_off
                 HubEvent.Saved -> R.string.toast_saved
                 HubEvent.InvalidWindow -> R.string.toast_invalid_window
+                is HubEvent.LocaleChanged -> R.string.toast_locale_changed
                 is HubEvent.Permission ->
                     if (event.granted) R.string.toast_perm_granted else R.string.toast_perm_denied
             }
@@ -146,7 +161,7 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
             // mantém produção e teste seguros — em produção o post roda no
             // próximo laço do main (latência de ms, irrelevante para o Toast).
             android.os.Handler(android.os.Looper.getMainLooper()).post {
-                Toast.makeText(context, msgRes, Toast.LENGTH_SHORT).show()
+                Toast.makeText(toastContext ?: context, msgRes, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -180,6 +195,20 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                         val upTarget = if (schedSub == 1) salvarAnchor else anchors[4]
                         try {
                             upTarget.requestFocus()
+                        } catch (_: Throwable) {
+                            // âncora não anexada/não focável: foco permanece
+                        }
+                        return@onPreviewKeyEvent true
+                    }
+                    // D-20 (decisão do usuário): ↓ a partir da linha de
+                    // agendamento (linha 2) desce de forma POSICIONAL — cada
+                    // controle cai no slider logo abaixo: Ativar/Início/Término
+                    // (esquerda) -> Intensidade noturna; Salvar (direita) ->
+                    // Brilho na janela. Espelha o ↑ simétrico do D-19.
+                    if (focusedRow == 2 && dir == 1) {
+                        val downTarget = if (topRightFocused) anchors[6] else anchors[5]
+                        try {
+                            downTarget.requestFocus()
                         } catch (_: Throwable) {
                             // âncora não anexada/não focável: foco permanece
                         }
@@ -348,7 +377,7 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                             stateText = stringResource(if (state.settings.scheduleEnabled) R.string.on else R.string.off),
                             on = state.settings.scheduleEnabled,
                             onToggle = { feedback(); vm.toggleSchedule() },
-                            modifier = anchorModifier(2),
+                            modifier = anchorModifier(2).testTag("toggle-agendamento"),
                         )
                         StepRow(stringResource(R.string.start), state.settings.startMinutes) { d -> feedback(); vm.stepStart(d) }
                         // D-13r7: espaço extra entre os grupos Início / Término —
@@ -356,12 +385,19 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                         Spacer(Modifier.width(10.dp))
                         StepRow(stringResource(R.string.end), state.settings.endMinutes) { d -> feedback(); vm.stepEnd(d) }
                         Spacer(Modifier.weight(1f))
-                        PrimaryButton(
-                            text = stringResource(R.string.save),
-                            // D-19: anchor para ↑ simétrico a partir de "Brilho na
-                            // janela"; testTag para verificação em teste.
-                            modifier = Modifier.width(150.dp).focusRequester(salvarAnchor).testTag("btn-salvar"),
-                        ) { feedback(); vm.save() }
+                        // D-20: wrapper com onFocusChanged (nó próprio — o
+                        // PrimaryButton já tem observador interno no MESMO nó e
+                        // duas chamadas no mesmo nó fazem só a primeira disparar,
+                        // D-13r9) marca o controle direito da linha de
+                        // agendamento para o ↓ posicional (D-20).
+                        Box(Modifier.onFocusChanged { topRightFocused = it.hasFocus }) {
+                            PrimaryButton(
+                                text = stringResource(R.string.save),
+                                // D-19: anchor para ↑ simétrico a partir de
+                                // "Brilho na janela"; testTag para verificação.
+                                modifier = Modifier.width(150.dp).focusRequester(salvarAnchor).testTag("btn-salvar"),
+                            ) { feedback(); vm.save() }
+                        }
                     }
                     Spacer(Modifier.height(Tv.gapInner))
                     Row(

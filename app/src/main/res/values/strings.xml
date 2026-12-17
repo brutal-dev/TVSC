@@ -37,4 +37,5 @@
     <string name="toast_sched_off">Agendamento desativado</string>
     <string name="toast_perm_granted">Permissão de sobreposição concedida</string>
     <string name="toast_perm_denied">Permissão de sobreposição ainda negada</string>
+    <string name="toast_locale_changed">Idioma alterado</string>
 </resources>

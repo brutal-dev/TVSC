@@ -260,6 +260,59 @@ class HubScreenTest {
     }
 
     @Test
+    fun `down da linha de agendamento cai no slider correspondente (D-20)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        compose.setContent { HubScreen(vm) }
+        assertTrue(await { !vm.state.value.loading })
+        if (!vm.state.value.settings.scheduleEnabled) {
+            vm.toggleSchedule()
+            assertTrue(await { vm.state.value.settings.scheduleEnabled })
+        }
+        compose.waitForIdle()
+        val down = androidx.compose.ui.input.key.KeyEvent(
+            android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_DOWN),
+        )
+        val up = androidx.compose.ui.input.key.KeyEvent(
+            android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_UP),
+        )
+        val right = androidx.compose.ui.input.key.KeyEvent(
+            android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT),
+        )
+        // linha 0 -> linha 1 (toggle noturno) -> linha 2 (Ativar)
+        repeat(2) { compose.onNodeWithTag("slider-brilho").performKeyPress(down) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("toggle-agendamento").assertIsFocused()
+        // Regressão do bug do usuário: ↓ de Ativar (controle esquerdo) cai em
+        // "Intensidade noturna" (slider esquerdo da linha 3) — antes de D-20 o
+        // ↓ da linha inteira caía sempre no slider esquerdo.
+        compose.onNodeWithTag("toggle-agendamento").performKeyPress(down)
+        compose.waitForIdle()
+        compose.onNodeWithTag("slider-intensidade-janela").assertIsFocused()
+        // ↑ de volta ao Ativar (D-19 simétrico)
+        compose.onNodeWithTag("slider-intensidade-janela").performKeyPress(up)
+        compose.waitForIdle()
+        compose.onNodeWithTag("toggle-agendamento").assertIsFocused()
+        // navegação geométrica → até Salvar (controle direito da linha)
+        var onSalvar = false
+        repeat(12) {
+            try {
+                compose.onNodeWithTag("btn-salvar").assertIsFocused()
+                onSalvar = true
+            } catch (_: Throwable) {
+            }
+            if (onSalvar) return@repeat
+            compose.onNodeWithTag("toggle-agendamento").performKeyPress(right)
+            compose.waitForIdle()
+        }
+        assertTrue(onSalvar, "foco não alcançou Salvar via →")
+        // Regressão do bug do usuário: ↓ de Salvar cai em "Brilho na janela"
+        // (slider direito) — antes caía em "Intensidade noturna".
+        compose.onNodeWithTag("btn-salvar").performKeyPress(down)
+        compose.waitForIdle()
+        compose.onNodeWithTag("slider-brilho-janela").assertIsFocused()
+    }
+
+    @Test
     fun `ok no slider da janela alterna modo de ajuste e setas navegam sem click (D-14r12)`() {
         val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
         compose.setContent { HubScreen(vm) }

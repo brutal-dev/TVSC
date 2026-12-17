@@ -37,4 +37,5 @@
     <string name="toast_sched_off">Schedule off</string>
     <string name="toast_perm_granted">Overlay permission granted</string>
     <string name="toast_perm_denied">Overlay permission still denied</string>
+    <string name="toast_locale_changed">Language changed</string>
 </resources>

@@ -91,6 +91,28 @@ class HubViewModelTest {
     }
 
     @Test
+    fun `troca de idioma emite confirmacao no idioma de destino (D-20)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        val events = mutableListOf<HubEvent>()
+        // D-18: assinatura síncrona (UNDISPATCHED) antes de emitir (replay=0).
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+            .launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                vm.events.toList(events)
+            }
+        vm.setLocale("en")
+        assertTrue(
+            await { events.any { it is HubEvent.LocaleChanged && it.tag == "en" } },
+            "evento LocaleChanged(en) deveria ser emitido na troca de idioma",
+        )
+        assertTrue(await { vm.state.value.settings.locale == "en" })
+        job.cancel()
+        // restaura o locale padrão para não vazar para outros testes
+        vm.setLocale("pt-BR")
+        assertTrue(await { vm.state.value.settings.locale == "pt-BR" })
+    }
+
+    @Test
     fun `toggleSchedule ativa e reschedula (RF-03 e RF-04)`() {
         val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
         assertTrue(await { !vm.state.value.loading })
