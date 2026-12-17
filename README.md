@@ -1,56 +1,78 @@
-# TV Screen Control (TVSC)
+<p align="center">
+  <img src="prototype/icon-export.png" alt="TV Screen Control icon" width="128">
+</p>
 
-App para **Android TV 9+ (API 28+)** que ajusta o conforto visual da tela por **overlay escuro** (sem root): brilho de escurecimento, modo noturno (filtro quente com intensidade) e agendamento por horário com efeitos próprios dentro da janela. Interface em **pt-BR e inglês**, navegável 100% por **D-pad** (controle remoto), tema escuro e contraste WCAG 2.2 AA.
+<h1 align="center">TV Screen Control (TVSC)</h1>
+
+<p align="center">
+  <a href="https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-FFC24B?style=flat-square" alt="Release v1.0.0"></a>
+  <img src="https://img.shields.io/badge/Android%20TV-API%2028%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android TV API 28+">
+  <img src="https://img.shields.io/badge/Kotlin-2.2.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.2.0">
+  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square" alt="Jetpack Compose">
+  <img src="https://img.shields.io/badge/tests-52%20passing-brightgreen?style=flat-square" alt="52 tests passing">
+  <img src="https://img.shields.io/badge/WCAG-2.2%20AA-1F6FEB?style=flat-square" alt="WCAG 2.2 AA">
+  <img src="https://img.shields.io/badge/i18n-pt--BR%20%2B%20EN-4DA3FF?style=flat-square" alt="pt-BR + English">
+  <img src="https://img.shields.io/badge/privacy-no%20internet%20or%20telemetry-lightgrey?style=flat-square" alt="No internet, no telemetry">
+</p>
+
+Android TV **9+ (API 28+)** app that adjusts on-screen visual comfort through a **dark overlay** (no root): dimming brightness, night mode (warm filter with intensity) and time-window scheduling with its own effects inside the window. 100% **D-pad** navigable (remote control), **pt-BR and English** interface, dark theme with WCAG 2.2 AA contrast, **no internet and no telemetry**.
+
+<p align="center">
+  <img src="docs/screenshots/etapa-5/hub-pt.png" width="460" alt="Hub screen (pt-BR)">
+  <img src="docs/screenshots/etapa-5/hub-en.png" width="460" alt="Hub screen (English)">
+</p>
 
 ## Release 1.0.0
 
-- APK de sideload: `TVSC-1.0.0-debug.apk` anexo na [release v1.0.0](../../releases/tag/v1.0.0). Build **debug** (sideload pessoal/teste); assinatura de release formal fica para uma etapa futura de distribuição (ver `docs/07-seguranca.md` §6, S-02/S-03).
-- A única permissão necessária é **sobreposição** (o app orienta o fluxo de concessão por banner + dialog).
+- Sideload APK: `TVSC-1.0.0-debug.apk` attached to the [v1.0.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0). **Debug** build (personal sideload/test); formal release signing is a future distribution step (see `docs/07-seguranca.md` §6, S-02/S-03).
+- The only permission required is **overlay** (the app guides the grant flow via banner + dialog).
 
-### Instalar na TV via LocalSend (recomendado)
+### Install on the TV via LocalSend (recommended)
 
-O **LocalSend** (gratuito e open source, similar ao AirDrop em rede local) permite enviar o APK direto para a TV, sem pendrive nem ADB:
+**LocalSend** (free and open source, local network, similar to AirDrop) lets you send the APK straight to the TV, without a pendrive or ADB:
 
-1. Instale o **LocalSend** na TV e no computador (ou celular). Na Android TV, se o app não aparecer na loja do aparelho, sideload do APK do LocalSend (site oficial: localsend.org).
-2. Garanta que TV e computador estejam na **mesma rede** (o LocalSend descobre os dispositivos na rede local).
-3. No computador, baixe o `TVSC-1.0.0-debug.apk` da [release v1.0.0](../../releases/tag/v1.0.0).
-4. No LocalSend do computador, selecione o arquivo e envie para a TV (destino aparece na lista de dispositivos).
-5. Na TV, **aceite o arquivo recebido** no LocalSend e conclua a instalação (aceite instalar de origem externa, se o aparelho avisar).
-6. Abra o **TV Screen Control** e conceda a permissão de sobreposição pelo banner que o app mostra.
+1. Install **LocalSend** on the TV and on the computer (or phone). On Android TV, if the app does not appear in the device store, sideload the LocalSend APK (official site: localsend.org).
+2. Make sure the TV and the computer are on the **same network** (LocalSend discovers devices on the local network).
+3. On the computer, download `TVSC-1.0.0-debug.apk` from the [v1.0.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0).
+4. In LocalSend on the computer, select the file and send it to the TV (the TV appears in the device list).
+5. On the TV, **accept the received file** in LocalSend and complete the installation (allow installing from external sources if the device warns).
+6. Open **TV Screen Control** and grant the overlay permission through the banner the app shows.
 
-Alternativas de sideload: `adb install -r TVSC-1.0.0-debug.apk` (USB/com rede ADB) ou arquivo em pendrive/rede conforme o aparelho.
+Alternative sideload methods: `adb install -r TVSC-1.0.0-debug.apk` (USB/ADB over network) or a file on a pendrive/network share, depending on the device.
 
-## O que o app faz (e não faz) com a tela
+## What the app does (and does not do) to the screen
 
-O app **não compromete a saúde da tela**: a camada é translúcida e uniforme em tela cheia (sem padrões estáticos de burn-in), não altera brilho de hardware nem backlight, não intercepta toque, é removida do WindowManager quando tudo está em 0%/inativo e — desde o singleton por processo (ADR-007) — não empilha entre sessões. Em OLED/AMOLED a menor emissão até reduz desgaste; em LCD não há efeito no backlight. Análise completa em `docs/07-seguranca.md` §8 (**Saúde da tela**).
+The app **does not harm the TV screen**: the layer is translucent and uniform across the full screen (no static burn-in patterns), it does not change hardware brightness or backlight, it does not intercept touch, it is removed from the WindowManager when everything is at 0%/inactive and — thanks to the per-process singleton (ADR-007) — it never stacks between sessions. On OLED/AMOLED the lower emission even reduces wear; on LCD there is no backlight effect. Full analysis in `docs/07-seguranca.md` §8 (**Screen health**).
 
-## Funcionalidades principais
+## Main features
 
-- **Tela:** slider de escurecimento 0–100% (overlay), ajuste por D-pad.
-- **Conforto noturno:** toggle + slider de intensidade do filtro quente; ajuste gated por click (OK) no slider.
-- **Agendamento:** início/término com steppers de ±30 min, Salvar, e sliders próprios da janela (Intensidade noturna / Brilho na janela), também gated por click; navegação ↓/↑ entre os sliders da linha.
-- **Chip de status:** Ativo/Inativo reflete efeito aplicado (limiar de 5%).
-- **Retorno ao usuário (RF-10):** háptico + sonoro na ativação e Toasts de resultado/eventos.
-- **Persistência (RF-06):** configurações mantidas entre sessões; sair/voltar não altera valores nem empilha overlay.
+- **Screen:** dimming slider 0–100% (overlay), adjusted via D-pad.
+- **Night comfort:** toggle + filter intensity slider; adjustment gated by click (OK) on the slider.
+- **Scheduling:** start/end with ±30 min steppers, Save, and dedicated window sliders (Window night intensity / Window brightness), also click-gated; ↓/↑ navigation between the window-row sliders (symmetric ↑ and positional ↓, D-19/D-20).
+- **Status chip:** Active/Inactive reflects the applied effect (5% threshold).
+- **User feedback (RF-10):** haptic + sound on activation and toasts for results/events, including language-change confirmation in the destination language.
+- **Persistence (RF-06):** settings kept between sessions; leaving/returning never changes values nor stacks the overlay.
 
-## Documentação
+## Documentation
 
-| Doc | Conteúdo |
+All documentation is in English.
+
+| Doc | Content |
 |---|---|
-| `docs/01-requisitos.md` | RF/RNF, regras de negócio, critérios de aceite |
-| `docs/02-ux-ui.md` | Layout (faixas D-14), tokens, rodadas de refinamento 1–16, auditoria gestaltiana |
-| `docs/03-arquitetura.md` | Stack, módulos, modelo de ameaças, ADRs |
-| `docs/06-testes.md` | Gates A/A2/B/B2/C, defeitos D-07…D-16, log de rodadas |
-| `docs/07-seguranca.md` | STRIDE/OWASP, achados, **saúde da tela (§8)** |
-| `docs/adr/` | ADR-001…ADR-007 (overlay vs hardware, AlarmManager, Compose, DataStore, locales, módulo único, overlay singleton) |
-| `docs/STATUS.md` | Etapas do SDLC, rodadas pós-SDLC, pendências |
+| `docs/01-requisitos.md` | RF/RNF requirements, business rules, acceptance criteria |
+| `docs/02-ux-ui.md` | Layout (strips D-14), tokens, refinement rounds 1–16, gestaltian audit |
+| `docs/03-arquitetura.md` | Stack, modules, threat model, ADRs |
+| `docs/06-testes.md` | Gates A/A2/B/B2/C, defects D-07…D-20, round log |
+| `docs/07-seguranca.md` | STRIDE/OWASP, findings, **screen health (§8)** |
+| `docs/adr/` | ADR-001…ADR-007 (overlay vs hardware, AlarmManager, Compose, DataStore, locales, single module, overlay singleton) |
+| `docs/STATUS.md` | SDLC stages, post-SDLC rounds, open items |
 
-## Build e testes
+## Build and tests
 
-Requer JDK 21 + Android SDK. Gate completo:
+Requires JDK 21 + Android SDK. Full gate:
 
 ```
 gradlew.bat :app:testDebugUnitTest :core:test :app:assembleDebug :app:lintDebug
 ```
 
-52 testes unitários (Robolectric/compose-test), 0 falhas no release 1.0.0 (rodadas pós-SDLC D-07…D-20 incluídas).
+52 unit tests (Robolectric/compose-test), 0 failures at release 1.0.0 (post-SDLC rounds D-07…D-20 included).
