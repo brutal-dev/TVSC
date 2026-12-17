@@ -1,35 +1,35 @@
-# ADR-007 — Janela de overlay: singleton por processo
+# ADR-007 — Overlay window: singleton per process
 
-- **Data:** 2026-12-17
-- **Status:** Aceita (revisão pós-SDLC, rodada 13)
+- **Date:** 2026-12-17
+- **Status:** Accepted (post-SDLC review, round 13)
 
-## Contexto
+## Context
 
-A janela de overlay (`TYPE_APPLICATION_OVERLAY`) pertence ao **processo** do app, não à
-Activity/ViewModel. Com o `EffectsController` instanciado por ViewModel (ADR-006), o
-fluxo "sair e voltar" com o processo em cache deixava a janela antiga no WindowManager
-(sem hook de limpeza na morte da Activity) e o novo ViewModel criava uma **segunda**
-janela: tint duplicado ("níveis de intensidade aumentam ao voltar") e, com todas as
-configurações em 0%, a janela vazada mantinha o modo noturno aplicado
-(bug reportado pelo usuário em 2026-12-17).
+The overlay window (`TYPE_APPLICATION_OVERLAY`) belongs to the app's **process**, not to the
+Activity/ViewModel. With `EffectsController` instantiated per ViewModel (ADR-006), the
+"leave and return" flow with the process cached left the old window in the WindowManager
+(no cleanup hook on Activity death) and the new ViewModel created a **second**
+window: duplicated tint ("intensity levels increase when returning") and, with all
+settings at 0%, the transparent window kept night mode applied
+(bug reported by the user on 2026-12-17).
 
-## Decisão
+## Decision
 
-`EffectsController` passa a ser **singleton por `applicationContext`**
-(`EffectsController.instance(context)`); `HubViewModel` consome a instância compartilhada.
-Na relaunch (processo em cache) a mesma janela é reutilizada — alphas reposicionados
-*in place* ("só aplicar o que fosse alterado"); `clear()` (tudo 0 / inativo) remove a
-janela de fato; com morte do processo o WM descarta as janelas naturalmente.
+`EffectsController` becomes a **singleton per `applicationContext`**
+(`EffectsController.instance(context)`); `HubViewModel` consumes the shared instance.
+On relaunch (process cached) the same window is reused — alphas repositioned
+*in place* ("only apply what changed"); `clear()` (all 0 / inactive) actually removes the
+window; on process death the WM discards the windows naturally.
 
-## Consequências
+## Consequences
 
-- Sem empilhamento de overlays em sair/voltar; configurações preservadas (RF-06).
-- Overlay continua ativo em segundo plano para o agendamento (RF-04/05) — a janela
-  sobrevive à Activity enquanto o processo vive.
-- Teste de regressão de identidade de instância em `EffectsControllerTest`; verificação
-  visual em emulador (média RGB antes/depois de sair-voltar ≈ idêntica).
+- No overlay stacking on leave/return; settings preserved (RF-06).
+- The overlay stays active in the background for scheduling (RF-04/05) — the window
+  survives the Activity as long as the process lives.
+- Instance identity regression test in `EffectsControllerTest`; visual
+  verification on an emulator (average RGB before/after leave-return ≈ identical).
 
-## Alternativas descartadas
+## Rejected alternatives
 
-- Remover overlay no `onStop`: quebra RF-04/05 (efeitos em segundo plano).
-- Janela por Activity: mantém o vazamento/empilhamento (causa do bug).
+- Removing the overlay in `onStop`: breaks RF-04/05 (background effects).
+- Window per Activity: keeps the leak/stacking (cause of the bug).

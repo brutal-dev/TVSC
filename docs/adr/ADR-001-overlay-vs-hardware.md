@@ -1,6 +1,6 @@
-# ADR-001 — Brilho via overlay escuro, não via hardware
+# ADR-001 — Brightness via dark overlay, not via hardware
 
-- **Status:** Aceito (2026-12-16, aprovação Etapa 1).
-- **Contexto:** apps comuns não têm acesso ao brilho real do sistema sem root/permissão de sistema (fora de escopo).
-- **Decisão:** controlamos o brilho com uma janela de overlay (`TYPE_APPLICATION_OVERLAY`) desenhada sobre a tela; o filtro noturno usa a mesma camada.
-- **Consequências:** funciona em qualquer Android TV 9+ sem root; o usuário precisa conceder `SYSTEM_ALERT_WINDOW` (fluxo de orientação na UI); brilho não afeta o backlight (limitação aceita pelo usuário).
+- **Status:** Accepted (2026-12-16, Stage 1 approval).
+- **Context:** regular apps do not have access to the real system brightness without root/system permission (out of scope).
+- **Decision:** we control brightness with an overlay window (`TYPE_APPLICATION_OVERLAY`) drawn over the screen; the night filter uses the same layer.
+- **Consequences:** works on any Android TV 9+ without root; the user needs to grant `SYSTEM_ALERT_WINDOW` (guidance flow in the UI); brightness does not affect the backlight (limitation accepted by the user).

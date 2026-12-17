@@ -1,110 +1,110 @@
-# 03 — Arquitetura: TV Screen Control
+# 03 — Architecture: TV Screen Control
 
-> Etapa 3. Entrada: `docs/01-requisitos.md` (aprovado) e `docs/02-ux-ui.md` (aprovado).
-> Fatos de plataforma verificados na documentação oficial (Context7, 2026-12-16): `TYPE_APPLICATION_OVERLAY` (API 26+), `SCHEDULE_EXACT_ALARM` (API 31+, concedida pelo usuário), `AppCompatDelegate.setApplicationLocales` (appcompat 1.6+), Compose `KeyEvent`/`onPreviewKeyEvent` para D-pad, Preferences DataStore.
-> **Versões fixadas e validadas por build real (Etapa 4):** Gradle **9.5** (wrapper; AGP 8.x é incompatível com Gradle ≥9.6 conforme doc oficial), AGP **8.13.0**, Kotlin **2.2.0** (compatível com Gradle ≥8.14), Compose UI/Material3 **1.7.0/1.3.0**, DataStore **1.1.1**, `compileSdk 35`, `minSdk 28`, `targetSdk 35`, JVM target 21 (JDK 25 na máquina).
+> Stage 3. Inputs: `docs/01-requisitos.md` (approved) and `docs/02-ux-ui.md` (approved).
+> Platform facts verified in the official documentation (Context7, 2026-12-16): `TYPE_APPLICATION_OVERLAY` (API 26+), `SCHEDULE_EXACT_ALARM` (API 31+, granted by the user), `AppCompatDelegate.setApplicationLocales` (appcompat 1.6+), Compose `KeyEvent`/`onPreviewKeyEvent` for D-pad, Preferences DataStore.
+> **Versions pinned and validated by a real build (Stage 4):** Gradle **9.5** (wrapper; AGP 8.x is incompatible with Gradle ≥9.6 per official docs), AGP **8.13.0**, Kotlin **2.2.0** (compatible with Gradle ≥8.14), Compose UI/Material3 **1.7.0/1.3.0**, DataStore **1.1.1**, `compileSdk 35`, `minSdk 28`, `targetSdk 35`, JVM target 21 (JDK 25 on the machine).
 
-## 1. Stack proposta (com justificativa e alternativa)
+## 1. Proposed stack (with rationale and alternative)
 
-| Camada | Escolha | Justificativa | Alternativa descartada |
+| Layer | Choice | Rationale | Rejected alternative |
 |---|---|---|---|
-| Linguagem | Kotlin | Padrão oficial Android; suporte completo a Compose | Java (menos idiomático p/ StateFlow) |
-| UI | Jetpack Compose | D-pad viável: `KeyEvent` chega ao foco e `Modifier.onPreviewKeyEvent` permite interceptar (verificado); 10-foot UI sem toque; menos boilerplate de focus que Views | Views + Leanback (focus engine mais pesado, mais código de D-pad) |
-| Persistência | Preferences DataStore | Key-value assíncrono e type-safe; substituto recomendado (verificado) | SharedPreferences (sync, I/O na main thread) |
-| i18n | Recursos Android + `AppCompatDelegate.setApplicationLocales` | Troca de idioma em runtime sem recriar processo (verificado, appcompat 1.6+) | Override manual de `Configuration` (frágil) |
-| Agendamento | `AlarmManager` exato | RNF-06 exige tolerância ≤1 min em background; exato é o único mecanismo que garante (verificado) | WorkManager (período mínimo ~15 min — viola RNF-06) |
-| Efeito visual | `WindowManager` + `TYPE_APPLICATION_OVERLAY` | Brilho real exige root (fora de escopo); overlay é a decisão do usuário (premissa 1); API 26+ (verificado) | Ajuste de brilho de hardware (impossível sem root) |
-| DI / módulos | Sem framework DI; **módulo único** `app` | App pequeno; DI adiciona acoplamento sem benefício | Hilt (overkill) |
+| Language | Kotlin | Official Android standard; full Compose support | Java (less idiomatic for StateFlow) |
+| UI | Jetpack Compose | D-pad feasible: `KeyEvent` reaches the focus and `Modifier.onPreviewKeyEvent` allows interception (verified); 10-foot UI without touch; less focus boilerplate than Views | Views + Leanback (heavier focus engine, more D-pad code) |
+| Persistence | Preferences DataStore | Async, type-safe key-value; recommended replacement (verified) | SharedPreferences (sync, I/O on the main thread) |
+| i18n | Android resources + `AppCompatDelegate.setApplicationLocales` | Runtime language switch without recreating the process (verified, appcompat 1.6+) | Manual `Configuration` override (fragile) |
+| Scheduling | Exact `AlarmManager` | RNF-06 requires tolerance ≤1 min in background; exact is the only mechanism that guarantees it (verified) | WorkManager (minimum period ~15 min — violates RNF-06) |
+| Visual effect | `WindowManager` + `TYPE_APPLICATION_OVERLAY` | Real brightness requires root (out of scope); overlay is the user's decision (assumption 1); API 26+ (verified) | Hardware brightness adjustment (impossible without root) |
+| DI / modules | No DI framework; **single module** `app` | Small app; DI adds coupling without benefit | Hilt (overkill) |
 
-**Mínimo:** `minSdk 28` (Android TV 9, requisito). `targetSdk`: a fixar no scaffolding (não verificado aqui).
+**Minimum:** `minSdk 28` (Android TV 9, requirement). `targetSdk`: to be set in the scaffolding (not verified here).
 
-## 2. Arquitetura (a mais simples que atende aos RNF)
+## 2. Architecture (the simplest one that meets the RNF)
 
-Um processo, três componentes coordenados por estado compartilhado (StateFlow), dependências em uma direção:
+One process, three components coordinated by shared state (StateFlow), dependencies in one direction:
 
 ```
 ui (Compose)  ──▶  viewmodels  ──▶  settings (DataStore: SettingsRepository)
       │                 │
-      │                 ├──▶  effects (EffectsController: janela de overlay + filtro)
+      │                 ├──▶  effects (EffectsController: overlay window + filter)
       │                 └──▶  schedule (ScheduleController: AlarmManager + receivers)
-      └─ boot receiver ──▶ schedule (reprograma após reboot/permissão concedida)
+      └─ boot receiver ──▶ schedule (reschedules after reboot/permission granted)
 ```
 
-- **SettingsRepository:** única fonte de verdade (`Settings`); grava via DataStore; emite `StateFlow<Settings>`.
-- **EffectsController:** dono da janela de overlay (`TYPE_APPLICATION_OVERLAY`) e do filtro noturno; aplica/remove conforme `Settings` + janela ativa; clamp RN-03; RN-04 (ajuste manual durante janela vale até a próxima ativação). **Singleton por processo (ADR-007):** a janela pertence ao processo — instância compartilhada via `EffectsController.instance(context)` evita empilhamento em "sair e voltar" (rodada 13).
-- **ScheduleController:** agenda alarmes exatos para início/fim; ao disparar, pede a EffectsController aplicar/reverter; reprograma em boot e quando a permissão de alarme exato é concedida.
-- **ui:** Hub (3 zonas) + dialog de permissão; navegação D-pad via key events; nada de lógica de negócio.
+- **SettingsRepository:** single source of truth (`Settings`); writes via DataStore; emits `StateFlow<Settings>`.
+- **EffectsController:** owner of the overlay window (`TYPE_APPLICATION_OVERLAY`) and of the night filter; applies/removes according to `Settings` + active window; clamp RN-03; RN-04 (manual adjustment during the window lasts until the next activation). **Singleton per process (ADR-007):** the window belongs to the process — a shared instance via `EffectsController.instance(context)` avoids stacking on "leave and return" (round 13).
+- **ScheduleController:** schedules exact alarms for start/end; when triggered, asks EffectsController to apply/revert; reschedules on boot and when the exact alarm permission is granted.
+- **ui:** Hub (3 zones) + permission dialog; D-pad navigation via key events; no business logic.
 
-Sem filas, cache, rede ou microservices (RNF-05: sem internet; nenhum requisito justifica mais complexidade).
+No queues, cache, network, or microservices (RNF-05: no internet; no requirement justifies more complexity).
 
-## 3. Modelo de dados
+## 3. Data model
 
-Entidade única `Settings` (linha única, sem índices; retenção: local, sem dados pessoais — LGPD):
+Single entity `Settings` (single row, no indexes; retention: local, no personal data — LGPD):
 
-| Campo | Tipo | Restrição |
+| Field | Type | Constraint |
 |---|---|---|
 | `brightness` | Int | 0–100 (RN-03) |
 | `nightEnabled` | Boolean | |
 | `nightIntensity` | Int | 0–100 |
 | `scheduleEnabled` | Boolean | |
-| `startMinutes` | Int | 0–1439, passo 30 (RN-01: janela pode cruzar meia-noite) |
-| `endMinutes` | Int | 0–1439, passo 30 |
+| `startMinutes` | Int | 0–1439, step 30 (RN-01: window can cross midnight) |
+| `endMinutes` | Int | 0–1439, step 30 |
 | `windowNightIntensity` | Int | 0–100 |
 | `windowBrightness` | Int | 0–100 |
 | `locale` | String | "pt-BR" \| "en" |
 
-A concessão de overlay/alarme exato é **estado de runtime** (não persistido): consultada via `Settings.canDrawOverlays` / `AlarmManager.canScheduleExactAlarms`.
+Overlay/exact alarm granting is **runtime state** (not persisted): queried via `Settings.canDrawOverlays` / `AlarmManager.canScheduleExactAlarms`.
 
-## 4. Contrato da API
+## 4. API contract
 
-**Não há API HTTP** (RNF-05: sem internet, sem telemetria). OpenAPI: N/A. O "contrato" interno entre componentes é o interface abaixo (fixado para a Etapa 4):
+**There is no HTTP API** (RNF-05: no internet, no telemetry). OpenAPI: N/A. The internal "contract" between components is the interface below (fixed for Stage 4):
 
 ```kotlin
 interface SettingsRepository { val settings: StateFlow<Settings>; suspend fun update(patch: SettingsPatch) }
 interface EffectsController { fun apply(settings: Settings, windowActive: Boolean) }
-interface ScheduleController { fun reschedule(settings: Settings) }  // chama EffectsController via alarm
+interface ScheduleController { fun reschedule(settings: Settings) }  // calls EffectsController via alarm
 ```
 
-## 5. Modelo de ameaças (STRIDE)
+## 5. Threat model (STRIDE)
 
-Ativos: `Settings` (integridade), permissão de overlay (abuso por terceiros é fora do nosso controle), ausência de dados pessoais.
+Assets: `Settings` (integrity), overlay permission (abuse by third parties is out of our control), absence of personal data.
 
-| Ameaça | Relevância | Mitigação |
+| Threat | Relevance | Mitigation |
 |---|---|---|
-| Spoofing | Baixa | Sem IPC/rede; componentes `exported=false` (exceto launcher + receivers de alarme/boot) |
-| Tampering | Baixa | Settings em DataStore privado do app; sem backup em rede |
-| Repudiation | N/A | Sem transações/contas |
-| Info disclosure | Baixa | Nenhum dado pessoal; sem telemetria; overlay não captura entrada |
-| DoS | Baixa | Alarmes limitados a 2 por janela; reprogramação idempotente; overlay só desenha quando ativo (RNF-07) |
-| Elevation of privilege | Média | Overlay e alarme exato são permissões concedidas pelo usuário; app orienta concessão (banner/dialog) e degrada com fallback não-exato quando não concedido |
+| Spoofing | Low | No IPC/network; components `exported=false` (except launcher + alarm/boot receivers) |
+| Tampering | Low | Settings in the app's private DataStore; no network backup |
+| Repudiation | N/A | No transactions/accounts |
+| Info disclosure | Low | No personal data; no telemetry; overlay does not capture input |
+| DoS | Low | Alarms limited to 2 per window; idempotent rescheduling; overlay only draws when active (RNF-07) |
+| Elevation of privilege | Medium | Overlay and exact alarm are permissions granted by the user; app guides granting (banner/dialog) and degrades with a non-exact fallback when not granted |
 
-Permissões no manifest: `SYSTEM_ALERT_WINDOW`; `SCHEDULE_EXACT_ALARM` (31+, verificada; fallback `canScheduleExactAlarms==false` → alarme inexacto + reprogramação no foreground, documentado como degradação do RNF-06 até concessão).
+Permissions in the manifest: `SYSTEM_ALERT_WINDOW`; `SCHEDULE_EXACT_ALARM` (31+, checked; fallback `canScheduleExactAlarms==false` → inexact alarm + rescheduling in the foreground, documented as RNF-06 degradation until granted).
 
-## 6. RNF → decisão
+## 6. RNF → decision
 
-| RNF | Decisão |
+| RNF | Decision |
 |---|---|
-| 01 Desempenho | Compose + módulo único; overlay só desenha quando ativo; sem inicialização pesada (sem DI/rede) |
-| 02 Latência efeitos | EffectsController aplica direto na janela (sem IPC extra); alvo ≤200ms por interação |
-| 03 Compatibilidade | minSdk 28; `TYPE_APPLICATION_OVERLAY` (26+) e fallback de permissão de alarme (28–30 sem restrição) |
-| 04 Acessibilidade | D-pad via key events + focus; contraste WCAG 2.2 AA já validado na Etapa 2 |
-| 05 Segurança/privacidade | Sem internet/telemetria; única permissão de UI = overlay |
-| 06 Confiabilidade agendamento | AlarmManager exato + reprogramação em boot/concessão; tolerância ≤1min |
-| 07 Consumo | Overlay removido quando inativo; sem services permanentes em repouso |
+| 01 Performance | Compose + single module; overlay only draws when active; no heavy initialization (no DI/network) |
+| 02 Effect latency | EffectsController applies directly in the window (no extra IPC); target ≤200ms per interaction |
+| 03 Compatibility | minSdk 28; `TYPE_APPLICATION_OVERLAY` (26+) and alarm permission fallback (28–30 unrestricted) |
+| 04 Accessibility | D-pad via key events + focus; WCAG 2.2 AA contrast already validated in Stage 2 |
+| 05 Security/privacy | No internet/telemetry; only UI permission = overlay |
+| 06 Scheduling reliability | Exact AlarmManager + rescheduling on boot/grant; tolerance ≤1min |
+| 07 Resource usage | Overlay removed when inactive; no permanent services at rest |
 
-## 7. Fatias de implementação (ligadas aos RF)
+## 7. Implementation slices (linked to the RF)
 
-| Fatia | Conteúdo | RF/RNF |
+| Slice | Content | RF/RNF |
 |---|---|---|
-| F1 | Scaffolding Gradle/Compose, tema/tokens, launcher, hub estático | RF-09 |
+| F1 | Gradle/Compose scaffolding, theme/tokens, launcher, static hub | RF-09 |
 | F2 | SettingsRepository (DataStore) + clamp RN-01/03 | RF-06 |
-| F3 | EffectsController overlay + slider brilho + fluxo de permissão (banner/dialog) | RF-01, RNF-02/07 |
-| F4 | Modo noturno (toggle + intensidade) | RF-02 |
-| F5 | UI de agendamento (steppers +/− 30min, salvar, chip) | RF-03 |
-| F6 | ScheduleController (alarmes exatos, boot, janela cruzar meia-noite, RN-04) | RF-04/05, RNF-06 |
+| F3 | EffectsController overlay + brightness slider + permission flow (banner/dialog) | RF-01, RNF-02/07 |
+| F4 | Night mode (toggle + intensity) | RF-02 |
+| F5 | Scheduling UI (steppers +/− 30min, save, chip) | RF-03 |
+| F6 | ScheduleController (exact alarms, boot, window crossing midnight, RN-04) | RF-04/05, RNF-06 |
 | F7 | i18n pt-BR/en via appcompat locales | RF-07 |
-| F8 | Polimento D-pad completo + rodapé/safe area | RF-08, RNF-04 |
+| F8 | Full D-pad polish + footer/safe area | RF-08, RNF-04 |
 
 ## 8. ADRs
 
-Decisões registradas em `docs/adr/`: ADR-001 (overlay vs brilho de hardware), ADR-002 (AlarmManager vs WorkManager), ADR-003 (Compose vs Views para TV), ADR-004 (DataStore vs SharedPreferences), ADR-005 (locales via appcompat), ADR-006 (módulo único sem DI), ADR-007 (overlay singleton por processo).
+Decisions recorded in `docs/adr/`: ADR-001 (overlay vs hardware brightness), ADR-002 (AlarmManager vs WorkManager), ADR-003 (Compose vs Views for TV), ADR-004 (DataStore vs SharedPreferences), ADR-005 (locales via appcompat), ADR-006 (single module without DI), ADR-007 (overlay singleton per process).

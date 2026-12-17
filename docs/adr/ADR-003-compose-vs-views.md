@@ -1,6 +1,6 @@
-# ADR-003 — Jetpack Compose para a UI da TV
+# ADR-003 — Jetpack Compose for the TV UI
 
-- **Status:** Aceito.
-- **Contexto:** UI 10-foot operada por D-pad; alternativa Views+Leanback traria mais boilerplate de foco.
-- **Decisão:** Jetpack Compose. D-pad viável e verificado: `KeyEvent` é enviado ao item focado e `Modifier.onPreviewKeyEvent` permite interceptação por pai (setas/OK/voltar).
-- **Consequências:** foco gerido por `FocusRequester`/ordem de foco; testes de foco na Etapa 5.
+- **Status:** Accepted.
+- **Context:** 10-foot UI operated by D-pad; the Views+Leanback alternative would bring more focus boilerplate.
+- **Decision:** Jetpack Compose. D-pad feasible and verified: `KeyEvent` is sent to the focused item and `Modifier.onPreviewKeyEvent` allows interception by the parent (arrows/OK/back).
+- **Consequences:** focus managed by `FocusRequester`/focus order; focus tests in Stage 5.

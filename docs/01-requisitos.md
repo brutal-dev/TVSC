@@ -1,129 +1,129 @@
-# 01 — Requisitos: TV Screen Control
+# 01 — Requirements: TV Screen Control
 
-## Visão geral
-Aplicativo para Android TV que permite ajustar o nível de brilho da tela (via overlay escuro), ativar um modo noturno (filtro de luz azul/quente) com intensidade configurável, e agendar a ativação automática desses efeitos a partir de um horário de início e de término.
+## Overview
+Android TV app that lets the user adjust the screen brightness level (via a dark overlay), enable a night mode (blue light/warm filter) with configurable intensity, and schedule the automatic activation of these effects from a start time and an end time.
 
-## Usuários
-- Pessoas que usam Android TV (smart TVs, boxes, Chromecast with Google TV) e desconfortam-se com tela muito clara à noite.
-- Usuários que querem reduzir o cansaço visual e o ofuscamento em horários específicos (noite/início do dia).
+## Users
+- People who use Android TV (smart TVs, boxes, Chromecast with Google TV) and are uncomfortable with a screen that is too bright at night.
+- Users who want to reduce eye strain and glare at specific times (night/early morning).
 
-## Plataforma e restrições
-- **Alvo:** Android TV 9+ (API 28+), compatibilidade universal.
-- **Restrição técnica (confirmada com o usuário):** apps comuns não têm acesso ao brilho real do sistema sem root/permissão de sistema. O brilho será controlado por **overlay escuro** (camada visual por cima da tela).
-- **Idiomas:** interface em português (pt-BR) e inglês (en), com escolha pelo usuário.
+## Platform and constraints
+- **Target:** Android TV 9+ (API 28+), universal compatibility.
+- **Technical constraint (confirmed with the user):** regular apps do not have access to the real system brightness without root/system permission. Brightness will be controlled by a **dark overlay** (visual layer on top of the screen).
+- **Languages:** interface in Portuguese (pt-BR) and English (en), with a user choice.
 
-## Escopo
+## Scope
 
-### Dentro do escopo
-- Ajuste manual de brilho (overlay) com slider 0–100%.
-- Modo noturno (filtro quente) com slider de intensidade 0–100%.
-- Agendamento com horário de início e término, cada um com botões +/− para ajuste, e botão Salvar.
-- Aplicação automática dos efeitos (brilho + modo noturno) dentro da janela agendada.
-- Persistência das configurações entre sessões/reinícios.
-- Interface bilíngue (pt-BR/en) navegável por controle remoto (D-pad).
+### In scope
+- Manual brightness adjustment (overlay) with a 0–100% slider.
+- Night mode (warm filter) with an intensity slider of 0–100%.
+- Scheduling with a start time and an end time, each with +/− buttons for adjustment, and a Save button.
+- Automatic application of the effects (brightness + night mode) within the scheduled window.
+- Persistence of settings across sessions/reboots.
+- Bilingual (pt-BR/en) interface navigable with a remote control (D-pad).
 
-### Fora do escopo
-- Controle do brilho real do hardware do sistema (exige root/permissão de sistema).
-- Agendamento por dia da semana (horários diferentes por dia).
-- Suporte a Android abaixo da API 28 e a dispositivos que não sejam Android TV.
-- Sincronização em nuvem entre dispositivos.
+### Out of scope
+- Control of the real hardware brightness of the system (requires root/system permission).
+- Scheduling by day of the week (different times per day).
+- Support for Android below API 28 and for devices that are not Android TV.
+- Cloud synchronization between devices.
 
-## Requisitos Funcionais
+## Functional Requirements
 
-### RF-01 — Ajuste manual de brilho (overlay) — Obrigatório
-O usuário pode ajustar o nível de escurecimento da tela por um slider de 0 a 100%.
+### RF-01 — Manual brightness adjustment (overlay) — Required
+The user can adjust the screen dimming level with a slider from 0 to 100%.
 
-**Critérios de aceite:**
-- Dado que o app está aberto, Quando o usuário move o slider de brilho para 50%, Então um overlay escuro é aplicado sobre a tela com intensidade proporcional a 50%.
-- Dado que o slider está em 0%, Quando o usuário confirma, Então nenhum overlay é aplicado (tela sem alteração visual pelo app).
+**Acceptance criteria:**
+- Given the app is open, When the user moves the brightness slider to 50%, Then a dark overlay is applied over the screen with intensity proportional to 50%.
+- Given the slider is at 0%, When the user confirms, Then no overlay is applied (no visual change to the screen from the app).
 
-### RF-02 — Modo noturno com intensidade — Obrigatório
-O usuário pode ativar/desativar o modo noturno (filtro de luz quente) e ajustar sua intensidade por slider de 0 a 100%.
+### RF-02 — Night mode with intensity — Required
+The user can enable/disable night mode (warm light filter) and adjust its intensity with a slider from 0 to 100%.
 
-**Critérios de aceite:**
-- Dado que o modo noturno está desativado, Quando o usuário o ativa, Então um filtro de tonalidade quente é aplicado à tela.
-- Dado que o modo noturno está ativo com intensidade 70%, Quando o usuário move o slider para 30%, Então a intensidade do filtro é reduzida imediatamente para 30%.
+**Acceptance criteria:**
+- Given night mode is disabled, When the user enables it, Then a warm-toned filter is applied to the screen.
+- Given night mode is active with intensity 70%, When the user moves the slider to 30%, Then the filter intensity is reduced immediately to 30%.
 
-### RF-03 — Agendamento por horário — Obrigatório
-O usuário pode configurar um horário de início e um horário de término, cada um com botões + e − para ajuste do valor, e um botão Salvar para gravar a configuração. A janela também define os valores de intensidade do modo noturno e de brilho aplicados dentro dela.
+### RF-03 — Time-based scheduling — Required
+The user can configure a start time and an end time, each with + and − buttons to adjust the value, and a Save button to record the configuration. The window also defines the night mode intensity and brightness values applied within it.
 
-**Critérios de aceite:**
-- Dado o formulário de agendamento aberto, Quando o usuário usa os botões +/− para definir início 22:00 e término 07:00 e toca em Salvar, Então a configuração é gravada e exibida em estado salvo.
-- Dado que o usuário toca em + no horário de início, Então o valor avança 30 minutos, com valor limitado a 24h.
-- Dado que o usuário toca em − no horário de término, Então o valor recua 30 minutos, sem ultrapassar 00:00.
+**Acceptance criteria:**
+- Given the scheduling form is open, When the user uses the +/− buttons to set start 22:00 and end 07:00 and taps Save, Then the configuration is recorded and displayed in saved state.
+- Given the user taps + on the start time, Then the value advances by 30 minutes, with the value capped at 24h.
+- Given the user taps − on the end time, Then the value goes back 30 minutes, without passing 00:00.
 
-### RF-04 — Aplicação automática dentro da janela — Obrigatório
-Ao entrar na janela agendada, o app aplica automaticamente o brilho e o modo noturno configurados para ela.
+### RF-04 — Automatic application within the window — Required
+Upon entering the scheduled window, the app automatically applies the brightness and night mode configured for it.
 
-**Critérios de aceite:**
-- Dado um agendamento salvo com início 22:00 e efeitos configurados, Quando o relógio atinge 22:00 (mesmo com o app em segundo plano), Então os efeitos agendados são aplicados automaticamente.
+**Acceptance criteria:**
+- Given a saved schedule with start 22:00 and configured effects, When the clock reaches 22:00 (even with the app in the background), Then the scheduled effects are applied automatically.
 
-### RF-05 — Desativação automática no término — Obrigatório
-Ao atingir o horário de término, os efeitos agendados são desligados (ou revertidos ao estado anterior).
+### RF-05 — Automatic deactivation at the end time — Required
+When the end time is reached, the scheduled effects are turned off (or reverted to the previous state).
 
-**Critérios de aceite:**
-- Dado um agendamento ativo com término 07:00, Quando o relógio atinge 07:00, Então o overlay e o filtro noturno agendados são desativados.
+**Acceptance criteria:**
+- Given an active schedule with end 07:00, When the clock reaches 07:00, Then the scheduled overlay and night filter are disabled.
 
-### RF-06 — Persistência das configurações — Obrigatório
-Brilho, modo noturno, agendamento e idioma são mantidos após fechar o app e reiniciar o dispositivo.
+### RF-06 — Settings persistence — Required
+Brightness, night mode, scheduling, and language are kept after closing the app and restarting the device.
 
-**Critérios de aceite:**
-- Dado que o usuário salvou um agendamento e reiniciou a TV, Quando o app é reaberto, Então o agendamento e os últimos valores de intensidade aparecem como configurados.
+**Acceptance criteria:**
+- Given the user saved a schedule and restarted the TV, When the app is reopened, Then the schedule and the latest intensity values appear as configured.
 
-### RF-07 — Interface bilíngue — Importante
-O app oferece escolha de idioma entre português (pt-BR) e inglês (en), com toda a interface traduzida.
+### RF-07 — Bilingual interface — Important
+The app offers a language choice between Portuguese (pt-BR) and English (en), with the entire interface translated.
 
-**Critérios de aceite:**
-- Dado que o usuário selecionou "English", Quando navega por qualquer tela, Então todos os textos aparecem em inglês.
+**Acceptance criteria:**
+- Given the user selected "English", When navigating any screen, Then all texts appear in English.
 
-### RF-08 — Navegação por controle remoto (D-pad) — Obrigatório
-Todas as telas e controles (sliders, botões +/−, Salvar) são operáveis pelo controle remoto da TV, sem toque na tela.
+### RF-08 — Remote control navigation (D-pad) — Required
+All screens and controls (sliders, +/− buttons, Save) are operable with the TV remote control, without touching the screen.
 
-**Critérios de aceite:**
-- Dado o app aberto, Quando o usuário navega com as setas do controle e confirma com OK, Então consegue ajustar brilho, modo noturno e agendamento sem tocar na tela.
-- Dado o hub em faixas horizontais (D-14), Quando o usuário usa ↑/↓, Então o foco se move entre faixas e linhas de controles de forma previsível (vizinho mais próximo), e ←/→ percorre os controles da linha ou ajusta o slider focado. (Revisão 2026-12-17: modelo de navegação por faixas. Revisão 2026-12-17, D-14r11: os dois sliders da janela da faixa Agendamento são sub-linhas virtuais do grafo ↑/↓ — ↓ sai de "Intensidade noturna" para "Brilho na janela" sem exigir que o valor chegue a 100%; quando o toggle correspondente (Ativar/Modo noturno) está desligado, o cabeçalho da faixa exibe aviso de que o ajuste dos sliders depende dele.)
-- Dado o slider da janela focado com agendamento ativado, Quando o usuário pressiona OK no slider, Então entra/sai do modo de ajuste: com o modo ativo ←/→ altera o valor; sem o modo ativo ←/→ move o foco entre os controles da linha (sem click, o slider não consome as setas). (Revisão 2026-12-17, D-14r12: ajuste gated por click, decisão do usuário.)
+**Acceptance criteria:**
+- Given the app is open, When the user navigates with the remote's arrows and confirms with OK, Then they can adjust brightness, night mode, and scheduling without touching the screen.
+- Given the hub in horizontal strips (D-14), When the user uses ↑/↓, Then focus moves between strips and rows of controls in a predictable way (nearest neighbor), and ←/→ walks through the controls in the row or adjusts the focused slider. (Revision 2026-12-17: strip-based navigation model. Revision 2026-12-17, D-14r11: the two sliders in the Scheduling strip's window are virtual sub-rows of the ↑/↓ graph — ↓ exits "Night Intensity" for "Brightness in Window" without requiring the value to reach 100%; when the corresponding toggle (Enable/Night Mode) is off, the strip header shows a warning that adjusting the sliders depends on it.)
+- Given the window slider is focused with scheduling enabled, When the user presses OK on the slider, Then they enter/exit the adjustment mode: with the mode active ←/→ changes the value; without the mode active ←/→ moves focus between the controls in the row (without a click, the slider does not consume the arrows). (Revision 2026-12-17, D-14r12: click-gated adjustment, user's decision.)
 
-### RF-09 — Ativação rápida pela tela inicial — Importante
-O app aparece no launcher do Android TV com ícone próprio e inicia na tela principal de controles.
+### RF-09 — Quick activation from the home screen — Important
+The app appears in the Android TV launcher with its own icon and starts on the main controls screen.
 
-**Critérios de aceite:**
-- Dado o launcher da TV, Quando o usuário seleciona o ícone do app, Então o app abre diretamente na tela de controles.
+**Acceptance criteria:**
+- Given the TV launcher, When the user selects the app icon, Then the app opens directly on the controls screen.
 
-### RF-10 — Retorno ao usuário de ações e eventos — Importante
-(Obrigado pelo usuário em 2026-12-17, pós-SDLC.) O app confirma ações e informa eventos ao usuário por três vias: retorno tátil (hápptico) e sonoro (clique do sistema) na ativação de controles, e notificação flutuante (Toast) para resultados e estados que o usuário precisa saber sem olhar a tela.
+### RF-10 — Feedback to the user on actions and events — Important
+(Requested by the user on 2026-12-17, post-SDLC.) The app confirms actions and informs the user of events through three channels: tactile (haptic) and sound (system click) feedback when controls are activated, and a floating notification (Toast) for results and states the user needs to know without looking at the screen.
 
-**Critérios de aceite:**
-- Dado o hub aberto, Quando o usuário ativa um toggle, steppers, Salvar, troca de idioma ou verifica permissão, Então o dispositivo emite retorno tátil + sonoro (dispositivos sem vibração ignoram o háptico).
-- Dado qualquer evento de resultado (modo noturno on/off, agendamento on/off, salvar, janela inválida, permissão concedida/negada), Quando o evento ocorre, Então uma notificação flutuante (Toast, ~2,5 s) mostra a mensagem no idioma atual.
-- Nenhum dado pessoal é exposto nas notificações; nenhuma internet é usada.
+**Acceptance criteria:**
+- Given the hub is open, When the user activates a toggle, steppers, Save, a language switch, or checks a permission, Then the device emits tactile + sound feedback (devices without vibration ignore the haptic).
+- Given any result event (night mode on/off, scheduling on/off, save, invalid window, permission granted/denied), When the event occurs, Then a floating notification (Toast, ~2.5 s) shows the message in the current language.
+- No personal data is exposed in notifications; no internet is used.
 
-## Requisitos Não Funcionais
+## Non-Functional Requirements
 
-- **RNF-01 (Desempenho):** o app inicia em até 3 segundos em um Android TV intermediário; cada interação de UI responde em até 200 ms.
-- **RNF-02 (Latência dos efeitos):** overlay/filtro aplicado em até 1 segundo após a mudança de intensidade ou ativação.
-- **RNF-03 (Compatibilidade):** funciona em Android TV 9 (API 28) ou superior; mínimo de memória e armazenamento conforme definido na etapa de arquitetura.
-- **RNF-04 (Acessibilidade):** todos os controles alcançáveis e operáveis por D-pad; contraste de texto conforme WCAG 2.2 AA (4,5:1 para texto normal).
-- **RNF-05 (Segurança/privacidade):** o app não requisita acesso à internet nem coleta dados pessoais; única permissão de UI necessária é a de sobreposição (overlay).
-- **RNF-06 (Confiabilidade do agendamento):** o disparo do agendamento funciona com o app em segundo plano (mecanismo definido na etapa de arquitetura), com tolerância de erro de no máximo 1 minuto.
-- **RNF-07 (Consumo de recursos):** o app em repouso consome menos de 1% de CPU em média e não degrada a reprodução de vídeo da TV.
+- **RNF-01 (Performance):** the app starts in up to 3 seconds on a mid-range Android TV; each UI interaction responds in up to 200 ms.
+- **RNF-02 (Effect latency):** overlay/filter applied in up to 1 second after the intensity change or activation.
+- **RNF-03 (Compatibility):** works on Android TV 9 (API 28) or higher; minimum memory and storage as defined in the architecture stage.
+- **RNF-04 (Accessibility):** all controls reachable and operable via D-pad; text contrast per WCAG 2.2 AA (4.5:1 for normal text).
+- **RNF-05 (Security/privacy):** the app does not request internet access and does not collect personal data; the only UI permission needed is the overlay permission.
+- **RNF-06 (Scheduling reliability):** the scheduling trigger works with the app in the background (mechanism defined in the architecture stage), with an error tolerance of at most 1 minute.
+- **RNF-07 (Resource usage):** the app at rest uses less than 1% CPU on average and does not degrade the TV's video playback.
 
-## Regras de negócio
+## Business rules
 
-- **RN-01:** a janela agendada pode cruzar a meia-noite (ex.: 22:00 → 07:00 do dia seguinte).
-- **RN-02:** com o agendamento desativado/não salvo, os efeitos são aplicados apenas manualmente.
-- **RN-03:** todos os valores de intensidade e brilho são limitados (clampados) entre 0% e 100%.
-- **RN-04:** enquanto a janela agendada estiver ativa, os valores agendados prevalecem; ajustes manuais feitos durante a janela valem até a próxima ativação do agendamento. *(Confirmado pelo usuário na aprovação da Etapa 1.)*
+- **RN-01:** the scheduled window can cross midnight (e.g.: 22:00 → 07:00 the next day).
+- **RN-02:** with scheduling disabled/not saved, effects are applied only manually.
+- **RN-03:** all intensity and brightness values are limited (clamped) between 0% and 100%.
+- **RN-04:** while the scheduled window is active, the scheduled values prevail; manual adjustments made during the window last until the next scheduling activation. *(Confirmed by the user at the approval of Stage 1.)*
 
-## Dados pessoais (LGPD)
-O app **não coleta, não armazena e não transmite dados pessoais**. Não há cadastro, login nem telemetria.
+## Personal data (LGPD)
+The app **does not collect, store, or transmit personal data**. There is no registration, login, or telemetry.
 
-## Premissas
-1. O controle de brilho será feito por overlay visual, não pelo brilho real do hardware (decisão do usuário).
-2. A permissão de sobreposição (overlay) pode exigir concessão manual nas Configurações do Android em alguns aparelhos; o app deve orientar o usuário nesse fluxo.
-3. O relógio do sistema é a fonte de verdade para o agendamento.
+## Assumptions
+1. Brightness control will be done via a visual overlay, not via the real hardware brightness (user's decision).
+2. The overlay permission may require manual granting in Android Settings on some devices; the app should guide the user through this flow.
+3. The system clock is the source of truth for scheduling.
 
-## Dúvidas em aberto
-- Nenhuma. Confirmado na aprovação da Etapa 1:
-  - RN-04: ajuste manual durante a janela vale até a próxima ativação do agendamento.
-  - Incremento dos botões +/− nos horários: **30 minutos** (corrigido pelo usuário após a aprovação inicial; RF-03 reflete esse valor).
+## Open questions
+- None. Confirmed at the approval of Stage 1:
+  - RN-04: manual adjustment during the window lasts until the next scheduling activation.
+  - Increment of the +/− buttons on the times: **30 minutes** (corrected by the user after the initial approval; RF-03 reflects this value).

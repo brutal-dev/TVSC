@@ -1,6 +1,6 @@
-# ADR-002 — AlarmManager exato para o agendamento
+# ADR-002 — Exact AlarmManager for scheduling
 
-- **Status:** Aceito.
-- **Contexto:** RNF-06 exige disparo em background com tolerância ≤1 minuto. WorkManager tem período mínimo ~15 min e não garante pontualidade.
-- **Decisão:** `AlarmManager` exato (`setExactAndAllowWhileIdle`) para início/fim da janela; reprogramação em BOOT_COMPLETED e quando a permissão exata é concedida.
-- **Consequências:** em API 31+ exige `SCHEDULE_EXACT_ALARM` (concessão do usuário; verificada na doc oficial). Sem a concessão: fallback inexacto + reprogramação no foreground (degradação temporária do RNF-06, comunicada na UI).
+- **Status:** Accepted.
+- **Context:** RNF-06 requires triggering in the background with tolerance ≤1 minute. WorkManager has a minimum period of ~15 min and does not guarantee punctuality.
+- **Decision:** exact `AlarmManager` (`setExactAndAllowWhileIdle`) for window start/end; rescheduling on BOOT_COMPLETED and when the exact permission is granted.
+- **Consequences:** on API 31+ requires `SCHEDULE_EXACT_ALARM` (user grant; verified in the official docs). Without the grant: inexact fallback + rescheduling in the foreground (temporary degradation of RNF-06, communicated in the UI).

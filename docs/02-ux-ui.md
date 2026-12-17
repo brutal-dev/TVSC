@@ -1,145 +1,145 @@
-# 02 — UX/UI: TV Screen Control (rebuild do zero)
+# 02 — UX/UI: TV Screen Control (rebuild from scratch)
 
-> Este documento substitui integralmente a versão anterior (excluída a pedido do usuário em 2026-12-16). As telas antigas foram removidas do Figma, do protótipo e deste doc; a reconstrução não usou o layout antigo como molde.
+> This document fully replaces the previous version (removed at the user's request on 2026-12-16). The old screens were removed from Figma, from the prototype, and from this doc; the rebuild did not use the old layout as a mold.
 
-## Plataforma e contexto
-- **Alvo:** Android TV, 10-foot UI, resolução base **1920×1080** (safe area 5%: 96px H / 54px V).
-- **Entrada:** controle remoto (D-pad): ↑/↓ movem o foco entre faixas e linhas (vizinho mais próximo); ←/→ percorrem os controles da linha ou ajustam o slider focado (sair de um slider = ↑/↓); OK aciona; Voltar sai. Sem toque, sem hover. (D-14, revisão 2026-12-17.)
-- **Tema:** único, escuro.
-- **Idiomas:** pt-BR e en, com controle segmentado (PT | EN) na topbar.
-- **Meio:** design no Figma (página "TV Screen Control (Etapa 2)", frames `Hub / Painel` e `Dialog / Permissão`). Protótipo HTML interativo será espelhado em etapa posterior.
+## Platform and context
+- **Target:** Android TV, 10-foot UI, base resolution **1920×1080** (safe area 5%: 96px H / 54px V).
+- **Input:** remote control (D-pad): ↑/↓ move focus between strips and rows (nearest neighbor); ←/→ traverse the row's controls or adjust the focused slider (exiting a slider = ↑/↓); OK activates; Back exits. No touch, no hover. (D-14, revision 2026-12-17.)
+- **Theme:** single, dark.
+- **Languages:** pt-BR and en, with a segmented control (PT | EN) in the topbar.
+- **Medium:** design in Figma (page "TV Screen Control (Etapa 2)", frames `Hub / Painel` and `Dialog / Permissão`). The interactive HTML prototype will be mirrored in a later stage.
 
-## Composição (nova — Gestalt primeiro)
-Hub de tela única, sem profundidade de navegação:
-- **Topbar:** título à esquerda; à direita chip de status do agendamento + controle segmentado de idioma.
-- **Banner condicional** de permissão de sobreposição (acima das faixas; oculto quando concedida).
-- **Três faixas horizontais empilhadas** (D-14, revisão 2026-12-17 — antes: três colunas verticais; usuário pediu navegação mais fácil por D-pad): cada menu é uma faixa de largura total com o título acima dos controles; ↑/↓ alternam faixas/linhas, ←/→ percorrem a linha.
-  1. **Tela** — slider de brilho (escurecimento) com valor em % e dica de uso (linha única).
-  2. **Conforto noturno** — toggle do modo noturno + slider de intensidade (linha única).
-  3. **Agendamento** — duas linhas: linha 1 = toggle de ativação + steppers de início/término (+/− 30 min) + botão Salvar (primário, à direita); linha 2 = sliders de intensidade da janela (em 960dp de largura os 6 controles não cabem em uma linha só).
-- **Rede de segurança vertical:** o hub rola verticalmente quando o conteúdo excede a viewport (ex.: banner de permissão visível em 540dp de altura); o foco rola até o item. Em TVs sem banner o conteúdo cabe inteiro.
-- **Rodapé:** dica de navegação por D-pad.
+## Composition (new — Gestalt first)
+Single-screen hub, no navigation depth:
+- **Topbar:** title on the left; on the right, scheduling status chip + language segmented control.
+- **Conditional overlay permission banner** (above the strips; hidden when granted).
+- **Three stacked horizontal strips** (D-14, revision 2026-12-17 — before: three vertical columns; the user asked for easier D-pad navigation): each menu is a full-width strip with the title above the controls; ↑/↓ switch strips/rows, ←/→ traverse the row.
+  1. **Screen** — brightness slider (dimming) with value in % and usage hint (single row).
+  2. **Night comfort** — night mode toggle + intensity slider (single row).
+  3. **Scheduling** — two rows: row 1 = enable toggle + start/end steppers (+/− 30 min) + Save button (primary, on the right); row 2 = window intensity sliders (at 960dp width the 6 controls do not fit in a single row).
+- **Vertical safety net:** the hub scrolls vertically when the content exceeds the viewport (e.g., permission banner visible at 540dp height); focus scrolls to the item. On TVs without the banner the content fits entirely.
+- **Footer:** D-pad navigation hint.
 
-Aplicação dos princípios:
-- **Proximidade:** lacuna entre faixas (32px, ritmo compacto D-14 para caber em 540dp) ≥ 2× lacuna interna dos grupos (8–16px); grupos de controle agrupados por função.
-- **Semelhança:** um único padrão de slider (track + fill + thumb), um de toggle (pill + estado textual), um de stepper (− valor +) em todas as faixas.
-- **Região comum:** cada faixa é um cartão (`surface-raised` + borda sutil); sem divisores redundantes.
-- **Continuidade:** títulos de faixa na mesma coluna (x); trilhas de slider alinhadas ao padding interno; valores alinhados à direita.
-- **Figura-fundo:** ring de foco e dialog com scrim destacam o elemento ativo do fundo.
-- **Destino comum:** desligar o agendamento desativa seus campos juntos (toggle + steppers + sliders da janela).
-- **Simplicidade/pregnância:** nenhuma decoração além da função; estados comunicados por texto + cor + posição.
+Application of the principles:
+- **Proximity:** gap between strips (32px, compact D-14 rhythm to fit in 540dp) ≥ 2× the groups' inner gap (8–16px); control groups grouped by function.
+- **Similarity:** a single slider pattern (track + fill + thumb), one toggle pattern (pill + textual state), one stepper pattern (− value +) across all strips.
+- **Common region:** each strip is a card (`surface-raised` + subtle border); no redundant dividers.
+- **Continuity:** strip titles in the same column (x); slider tracks aligned to the inner padding; values aligned to the right.
+- **Figure-ground:** the focus ring and the dialog with scrim set the active element apart from the background.
+- **Common fate:** turning scheduling off disables its fields together (toggle + steppers + window sliders).
+- **Simplicity/pragnanz:** no decoration beyond function; states communicated by text + color + position.
 
-## Fluxos (ligados aos RF)
-| Fluxo | RF | Descrição |
+## Flows (linked to the RF)
+| Flow | RF | Description |
 |---|---|---|
-| Ajuste de brilho | RF-01, RF-08 | Zona Tela → slider (←/→) |
-| Modo noturno | RF-02, RF-08 | Zona Conforto noturno → toggle + slider (slider desabilitado com toggle off) |
-| Agendamento | RF-03, RF-04, RF-05 | Zona Agendamento → toggle, steppers +/− (30 min), sliders da janela, Salvar |
-| Permissão de overlay | RF-01/RF-02 (pré-condição) | Banner na topbar-baixo → "Abrir configurações" (dialog) / "Verificar novamente" |
-| Idioma | RF-07 | Segmento PT | EN na topbar, aplicação imediata |
-| Launcher | RF-09 | App abre direto no Hub |
+| Brightness adjustment | RF-01, RF-08 | Screen zone → slider (←/→) |
+| Night mode | RF-02, RF-08 | Night comfort zone → toggle + slider (slider disabled with toggle off) |
+| Scheduling | RF-03, RF-04, RF-05 | Scheduling zone → toggle, steppers +/− (30 min), window sliders, Save |
+| Overlay permission | RF-01/RF-02 (prerequisite) | Banner below the topbar → "Open settings" (dialog) / "Check again" |
+| Language | RF-07 | PT | EN segment in the topbar, applied immediately |
+| Launcher | RF-09 | App opens directly in the Hub |
 
-## Matriz de estados (ux-ui-states)
-| Componente | Estados | Observação |
+## States matrix (ux-ui-states)
+| Component | States | Notes |
 |---|---|---|
-| Slider | default, foco (ring + thumb), desabilitado (modo noturno off / agendamento off) | Valor numérico sempre visível |
-| Toggle | on (pill verde + "Ativado"), off (pill cinza + "Desativado"), foco, desabilitado | Estado por cor + texto + posição da alça |
-| Stepper +/− | default, hover(foco), pressed(onclick), selected, desabilitado (agendamento off) — ver quadro `Spec / Steppers` | Alvo 64×64px; `−` vermelho, `+` azul (WCAG AA) |
-| Salvar | default (primário accent), foco | Ação primária da zona Agendamento |
-| Segmento idioma | selecionado (fundo + borda accent), não selecionado, foco | |
-| Banner permissão | visível (borda danger), oculto | Oculto após concessão |
-| Dialog permissão | aberto (scrim 70%), fechado | Foco no primeiro botão ao abrir |
-| Chip agendamento | ativo (verde), inativo (cinza) | Texto sempre presente |
-| Toast | visível (2,5s), oculto | RF-10: salvar, janela inválida, modo noturno on/off, agendamento on/off, permissão concedida/negada, idioma alterado (D-20b, no idioma de destino) |
+| Slider | default, focus (ring + thumb), disabled (night mode off / scheduling off) | Numeric value always visible |
+| Toggle | on (green pill + "On"), off (gray pill + "Off"), focus, disabled | State by color + text + handle position |
+| Stepper +/− | default, hover (focus), pressed (onclick), selected, disabled (scheduling off) — see frame `Spec / Steppers` | Target 64×64px; `−` red, `+` blue (WCAG AA) |
+| Save | default (primary accent), focus | Primary action of the Scheduling zone |
+| Language segment | selected (background + accent border), not selected, focus | |
+| Permission banner | visible (danger border), hidden | Hidden after granting |
+| Permission dialog | open (scrim 70%), closed | Focus on the first button when opening |
+| Scheduling chip | active (green), inactive (gray) | Text always present |
+| Toast | visible (2.5s), hidden | RF-10: save, invalid window, night mode on/off, scheduling on/off, permission granted/denied, language changed (D-20b, in the target language) |
 
-**Ajuste de visibilidade de foco (D-13, feedback do usuário 2026-12-17):** os indicadores de foco originais (anel 2dp na trilha/pill) eram sutis à distância de TV, e o botão primário focado usava anel accent sobre fundo accent (invisível). Rodada 1: bbox de foco (fundo `surface-focus` #263248 + anel `accent` 3dp) no slider e no toggle; anéis 2→3dp nos demais; primário focado = anel `accent-contrast` navy #10182B (≥3:1 sobre o fundo accent — WCAG 2.2 AA 1.4.11/2.4.11). **Rodada 2 (mesma data, após feedback do usuário):** o cue clássico de TV foi reforçado — item focado **escala ~1.05** (animação ~120 ms), anéis 3→**4dp** e bbox de foco mantido em slider/toggle; steppers/secundário/segmento com anel 4dp accent; primário focado mantém anel navy 4dp. Tokens de cor inalterados. **Rodada 4 (mesma data, após feedback "layout quebrado"):** a escala foi **removida do slider** — por ocupar a largura toda da faixa, o 1.05× empurrava label/valor/pontas do anel para fora da tela; o cue do slider passa a ser só fundo `Tv.focus` + anel 4dp. A escala permanece nos controles compactos (toggle, steppers, botões, segmento), onde o overflow é de 1–3dp. **Rodada 5 (mesma data, após feedback "suavizar transparência + aumentar padding"):** painel de foco virou **preenchimento translúcido** (`Tv.focus` a 45% de alpha) com **fade in/out de 120 ms** no fundo e no anel (aparecimento seco eliminado); **padding interno aumentado para 12×5dp** em slider e toggle (anel não colapsa nos glifos). Orçamento vertical compensado: lacunas internas reduzidas para 4dp (hint do slider, entre linhas do Agendamento, rodapé) para manter o rodapé visível em 540dp. **Rodada 6 (mesma data, após feedback "anel amarelo ainda sólido + padding melhorado"):** anel accent com **alpha 70%** (amarelo deixa de ser sólido; fade se mantém); padding interno **16×6dp**; lacunas internas restauradas para 8dp (hint, entre linhas do Agendamento, rodapé); padding do cartão de faixa compensado para **14dp** — rodapé continua visível em 540dp (medição em emulador). **Rodada 7 (mesma data, após feedback "breath in/out + transparência + espaço início/término" e bug de navegação do D-pad):** indicador de selecionado ganhou **breath in/out leve** (oscilação do painel/anel 1.0↔0.55, ciclos de 900 ms, só enquanto focado — knob `FocusFx.breathEnabled` desliga em testes JVM); painel de foco reduzido para **35% alpha** e anel para **60% alpha** (transparência efetivamente percebida); **espaço extra de 10dp entre os grupos Início/Término** e lacunas horizontais das faixas em 12dp (StepRow interno 8dp) para não colapsar em 960dp. **Navegação D-pad (bug reportado):** o banner de permissão e a topbar entraram no grafo de linhas (rows −1/−2 com âncoras próprias); antes, DOWN a partir de "Verificar novamente"/"Abrir configurações" pulava direto para a faixa Conforto noturno porque `focusedRow` desincronizava com o container focado; agora ↑/↓ percorrem −2→−1→0→3 sem pular faixas, e o retry de foco inicial para de roubar o foco assim que a linha 0 é focada. **Rodada 8 (mesma data, após feedback "espaçamento agendamento + slider não sai pro vizinho"):** espaçamento interno do StepRow reduzido para 4dp e a caixa do tempo passa a **envolver o conteúdo** (antes 80dp fixos criavam vazio entre os botões +/− da hora); o slider **libera ←/→ nas extremidades** (0 e 100) para a busca geométrica mover o foco ao vizinho da linha — antes o slider consumia todas as setas e o foco não saía de "Intensidade noturna" para "Brilho na janela" (feedback do usuário). Sliders da janela seguem habilitados/desabilitados pelo toggle Ativar (click). **Rodada 9 — auditoria UX/UI gestaltiana (2026-12-17, gates A/A2/B/B2/C + Gestalt):** correções aprovadas pelo usuário — breath do indicador com anel oscilando **0.48↔0.72** (vale ≥3:1, Gate A2); padding vertical migrado para dentro do conteúdo rolável (viewport de rolagem = tela cheia; rodapé deixou de ser clipado em lançamento fresco); dialog com `usePlatformDefaultWidth = false` (scrim tela cheia, figura-fundo); **Salvar sempre habilitado** (steppers seguem ativos — destino comum do grupo); token `border` reforçado para **#64748E** (3.73:1 vs surface / 3.35:1 vs raised) e novo token **`minusOrange` #FFA057** para o decremento (matiz própria, sem colidir com `danger`) — **revertido a pedido do usuário (rodada 10, 2026-12-17):** o botão `−` volta ao vermelho anterior `#F87171` (token `minusRed`); a semelhança com `danger` é aceita conscientemente; lacuna do rodapé 16dp (proximidade). **Rodada 10 (decisão do usuário: "sliders da janela focáveis mesmo desligados"):** `TvSlider` passa a ser **focável mesmo desabilitado** — a navegação ←/→ entre os sliders da linha funciona com Agendamento/Modo noturno desligados; o ajuste continua gated por `enabled` (handler retorna false quando desabilitado, deixando a busca geométrica mover o foco). Vale para os sliders da janela e do filtro noturno (semelhança/destino comum). **Rodada 11 (bug do usuário: "só consigo mudar para o Brilho na janela se a Intensidade noturna estiver em 100%"):** o grafo ↑/↓ passa a tratar os dois sliders da janela como **sub-linhas virtuais** (3 e 4, âncoras próprias): ↓/↑ alterna entre eles de forma determinística, eliminando o ritual de levar o valor à extremidade; ←/→ segue ajustando (com liberação nas extremidades mantida como caminho alternativo). **Aviso de UX:** cabeçalho das faixas Conforto noturno e Agendamento exibe mensagem (`warn_slider_night`/`warn_slider_sched`) quando o toggle correspondente está desligado, explicando que o ajuste dos sliders depende dele — sem custo de altura vertical. Correção colateral: Toast do RF-10 postado no main looper (em teste JVM o collector do compose-test retomava numa thread sem looper → NPE em ShadowToast). **Rodada 12 (decisão do usuário: "aumentar/diminuir só quando o click no slider fosse feito, com agendamento ativado"):** sliders da janela ganham **modo de ajuste gated por OK/click**: focado sem click, ←/→ move o foco entre os controles da linha (busca geométrica — resolve definitivamente o "alternância só em 100%"); OK alterna o modo; com o modo ativo, ←/→ ajusta o valor. Sinal visual do modo: painel com tinta accent (12%), anel accent 0.85 estável e valor em accent; legenda do rodapé menciona "OK no slider da janela: ajustar" (pt/en). Sliders de brilho e do filtro noturno mantêm ajuste direto por ←/→ (sem colisão horizontal naquela linha). **Rodada 15 (decisão do usuário: "o slider do conforto noturno também deve ser onclick"):** o slider do filtro noturno passa ao **mesmo gate por click (OK)** dos sliders da janela; legenda do rodapé generalizada para "OK no slider: ajustar" (pt/en). Verificado em dispositivo real (emulador 960×540dp): RIGHT do toggle alcança o filtro, segundo RIGHT não ajusta, OK ativa o modo e RIGHT aumenta (capturas n0/n1/n2). **Rodada 16 (bug do usuário: "cada toque no D-pad altera 10% em vez de 5%"):** o handler de ←/→ do slider reagía ao `KeyDown` **e** ao `KeyUp` de cada toque físico; quando a recomposição caía entre os dois eventos, o `KeyUp` recalculava o alvo a partir do valor já atualizado e o toque valia +10% (timing-dependente — no emulador rápido saía +5, em TV real saía +10). Correção: **somente `KeyEventType.KeyDown` ajusta**; repeat de tecla segurada continua fazendo scrub de 5% em 5%. **Debounce/delay não é necessário** — a causa é dupla reação ao par Down/Up, não rajada de eventos; filtro de tipo torna o passo determinístico por toque. Pendências S2 registradas: ring do thumb desabilitado ainda accent (F4) e estado de carregamento ausente (F8). **Rodada 3 (2026-12-17 — D-19, bug do usuário: "↑ no slider de brilho da janela cai em Ativar, esperava Salvar"):** ↑ a partir dos sliders da janela (linha 3) deixa de dar o "degrau" ↑→slider vizinho e passa a ser **simétrico** (decisão do usuário): cada slider sobe ao controle correspondente da linha de agendamento — ↑ de "Intensidade noturna" → **Ativar**, ↑ de "Brilho na janela" → **Salvar**. Roteamento determinístico por âncora (`requestFocus` em `anchors[4]` / novo `salvarAnchor`), **não** geométrico — a busca geométrica aterrissava no botão `+` de Término (mais próximo do centro do slider direito) e é instável em Robolectric. ↓ entre os dois sliders e ←/→ (ajuste por click OK) permanecem (Rodada 11/12). Colateral (D-18): o Toast do RF-10 não é reentregue após troca de idioma (evento não retido — `replay=0` no fluxo do hub), eliminando o "toast fantasma" na recriação da Activity. **Rodada 4 (2026-12-17 — D-20, bugs do usuário no reteste da rodada 3):** **(a)** ↓ a partir da linha de agendamento passa a ser **posicional/simétrico** (decisão do usuário, espelhando o ↑ do D-19): ↓ de Ativar/Início/Término → **Intensidade noturna** (slider esquerdo); ↓ de **Salvar** → **Brilho na janela** (slider direito) — antes, o ↓ da linha inteira caía sempre no slider esquerdo ("degrau" que prendia o foco no destino errado). Roteamento determinístico por âncora (`anchors[5]`/`anchors[6]`) com rastreamento do controle direito da linha (`topRightFocused`, observador em wrapper próprio do Salvar — D-13r9). **(b)** a troca de idioma ganha **toast de confirmação** (`toast_locale_changed`, pt "Idioma alterado" / en "Language changed"), exibido **no idioma de destino**: o evento `HubEvent.LocaleChanged(tag)` é emitido antes de `setApplicationLocales` (a recriação da Activity cancelaria o collector antigo — com `replay=0` o evento se perderia) e o toast usa contexto de aplicação com a `Configuration` do novo locale, sobrevivendo à recriação (janela de sistema). A matriz da linha "Toast" passa a incluir a confirmação de idioma.
+**Focus visibility adjustment (D-13, user feedback 2026-12-17):** the original focus indicators (2dp ring on the track/pill) were subtle at TV distance, and the focused primary button used an accent ring on an accent background (invisible). Round 1: focus bbox (`surface-focus` background #263248 + `accent` ring 3dp) on the slider and the toggle; rings 2→3dp on the rest; focused primary = `accent-contrast` navy ring #10182B (≥3:1 on the accent background — WCAG 2.2 AA 1.4.11/2.4.11). **Round 2 (same date, after user feedback):** the classic TV cue was reinforced — focused item **scales ~1.05** (~120 ms animation), rings 3→**4dp**, and the focus bbox kept on slider/toggle; steppers/secondary/segment with 4dp accent ring; focused primary keeps the navy 4dp ring. Color tokens unchanged. **Round 4 (same date, after "broken layout" feedback):** the scale was **removed from the slider** — because it spans the full width of the strip, the 1.05× pushed the label/value/ring edges off screen; the slider cue is now only the `Tv.focus` background + 4dp ring. The scale remains on the compact controls (toggle, steppers, buttons, segment), where the overflow is 1–3dp. **Round 5 (same date, after "softer transparency + more padding" feedback):** the focus panel became a **translucent fill** (`Tv.focus` at 45% alpha) with **120 ms fade in/out** on the background and the ring (dry appearance eliminated); **inner padding increased to 12×5dp** on slider and toggle (the ring does not collapse onto the glyphs). Vertical budget compensated: inner gaps reduced to 4dp (slider hint, between Scheduling rows, footer) to keep the footer visible at 540dp. **Round 6 (same date, after "yellow ring still solid + improved padding" feedback):** accent ring at **70% alpha** (yellow is no longer solid; fade kept); inner padding **16×6dp**; inner gaps restored to 8dp (hint, between Scheduling rows, footer); strip card padding compensated to **14dp** — the footer remains visible at 540dp (measured on the emulator). **Round 7 (same date, after "breath in/out + transparency + start/end spacing" feedback and D-pad navigation bug):** the selected indicator gained a **light breath in/out** (panel/ring oscillation 1.0↔0.55, 900 ms cycles, only while focused — the `FocusFx.breathEnabled` knob turns it off in JVM tests); the focus panel reduced to **35% alpha** and the ring to **60% alpha** (transparency effectively perceived); **extra 10dp space between the Start/End groups** and strip horizontal gaps at 12dp (StepRow inner 8dp) so it does not collapse at 960dp. **D-pad navigation (reported bug):** the permission banner and the topbar entered the row graph (rows −1/−2 with their own anchors); before, DOWN from "Check again"/"Open settings" jumped straight to the Night comfort strip because `focusedRow` desynchronized from the focused container; now ↑/↓ traverse −2→−1→0→3 without skipping strips, and the initial focus retry stops stealing focus as soon as row 0 is focused. **Round 8 (same date, after "scheduling spacing + slider does not escape to the neighbor" feedback):** StepRow inner spacing reduced to 4dp and the time box now **wraps its content** (previously fixed 80dp created empty space between the hour +/− buttons); the slider **releases ←/→ at the extremes** (0 and 100) so the geometric search moves focus to the row's neighbor — before, the slider consumed all the arrows and focus could not leave "Night intensity" for "Window brightness" (user feedback). The window sliders remain enabled/disabled by the Enable toggle (click). **Round 9 — gestalt UX/UI audit (2026-12-17, gates A/A2/B/B2/C + Gestalt):** user-approved fixes — indicator breath with the ring oscillating **0.48↔0.72** (valley ≥3:1, Gate A2); vertical padding moved inside the scrollable content (scroll viewport = full screen; the footer stopped being clipped on a fresh launch); dialog with `usePlatformDefaultWidth = false` (full-screen scrim, figure-ground); **Save always enabled** (steppers stay active — common fate of the group); `border` token strengthened to **#64748E** (3.73:1 vs surface / 3.35:1 vs raised) and new **`minusOrange` #FFA057** token for the decrement (its own hue, not colliding with `danger`) — **reverted at the user's request (round 10, 2026-12-17):** the `−` button returns to the previous red `#F87171` (`minusRed` token); the resemblance to `danger` is consciously accepted; footer gap 16dp (proximity). **Round 10 (user decision: "window sliders focusable even when off"):** `TvSlider` becomes **focusable even when disabled** — ←/→ navigation between the row's sliders works with Scheduling/Night mode off; adjustment remains gated by `enabled` (the handler returns false when disabled, letting the geometric search move focus). Applies to the window sliders and the night filter slider (similarity/common fate). **Round 11 (user bug: "I can only move to Window brightness if Night intensity is at 100%"):** the ↑/↓ graph now treats the two window sliders as **virtual sub-rows** (3 and 4, with their own anchors): ↓/↑ alternates between them deterministically, eliminating the ritual of taking the value to the extreme; ←/→ keeps adjusting (with the release at the extremes kept as an alternative path). **UX notice:** the Night comfort and Scheduling strip headers display a message (`warn_slider_night`/`warn_slider_sched`) when the corresponding toggle is off, explaining that the sliders' adjustment depends on it — with no vertical height cost. Side fix: the RF-10 Toast posted on the main looper (in JVM tests the compose-test collector resumed on a thread without a looper → NPE in ShadowToast). **Round 12 (user decision: "increase/decrease only when the slider is clicked, with scheduling enabled"):** the window sliders gain an **adjustment mode gated by OK/click**: focused without a click, ←/→ moves focus between the row's controls (geometric search — definitively resolves "alternation only at 100%"); OK toggles the mode; with the mode active, ←/→ adjusts the value. Visual signal of the mode: panel with accent tint (12%), stable 0.85 accent ring, and the value in accent; the footer caption mentions "OK on the window slider: adjust" (pt/en). The brightness and night filter sliders keep direct ←/→ adjustment (no horizontal collision in that row). **Round 15 (user decision: "the night comfort slider should also be onclick"):** the night filter slider moves to the **same click (OK) gate** as the window sliders; the footer caption generalized to "OK on the slider: adjust" (pt/en). Verified on a real device (emulator 960×540dp): RIGHT from the toggle reaches the filter, a second RIGHT does not adjust, OK activates the mode and RIGHT increases (captures n0/n1/n2). **Round 16 (user bug: "each D-pad press changes 10% instead of 5%"):** the slider's ←/→ handler reacted to `KeyDown` **and** to the `KeyUp` of each physical press; when recomposition fell between the two events, the `KeyUp` recalculated the target from the already-updated value and the press counted as +10% (timing-dependent — on a fast emulator it came out +5, on a real TV it came out +10). Fix: **only `KeyEventType.KeyDown` adjusts**; held-key repeat keeps doing 5%-by-5% scrubbing. **Debounce/delay is not needed** — the cause is the double reaction to the Down/Up pair, not an event burst; the type filter makes the step deterministic per press. S2 open items registered: the disabled thumb ring still accent (F4) and the missing loading state (F8). **Round 3 (2026-12-17 — D-19, user bug: "↑ on the window brightness slider lands on Enable, I expected Save"):** ↑ from the window sliders (row 3) no longer gives the "step" ↑→neighbor slider and becomes **symmetric** (user decision): each slider goes up to the corresponding control on the scheduling row — ↑ from "Night intensity" → **Enable**, ↑ from "Window brightness" → **Save**. Deterministic routing by anchor (`requestFocus` on `anchors[4]` / new `salvarAnchor`), **not** geometric — the geometric search landed on the End `+` button (closest to the center of the right slider) and is unstable under Robolectric. ↓ between the two sliders and ←/→ (adjustment by OK click) remain (Round 11/12). Side fix (D-18): the RF-10 Toast is not redelivered after a language switch (event not retained — `replay=0` on the hub flow), eliminating the "ghost toast" on Activity recreation. **Round 4 (2026-12-17 — D-20, user bugs from the round 3 retest):** **(a)** ↓ from the scheduling row becomes **positional/symmetric** (user decision, mirroring the ↑ of D-19): ↓ from Enable/Start/End → **Night intensity** (left slider); ↓ from **Save** → **Window brightness** (right slider) — before, ↓ from the whole row always landed on the left slider ("step" that trapped focus on the wrong destination). Deterministic routing by anchor (`anchors[5]`/`anchors[6]`) with tracking of the row's right control (`topRightFocused`, observer on a wrapper of its own for Save — D-13r9). **(b)** the language switch gains a **confirmation toast** (`toast_locale_changed`, pt "Idioma alterado" / en "Language changed"), displayed **in the target language**: the `HubEvent.LocaleChanged(tag)` event is emitted before `setApplicationLocales` (Activity recreation would cancel the old collector — with `replay=0` the event would be lost) and the toast uses an application context with the new locale's `Configuration`, surviving the recreation (system window). The "Toast" row of the matrix now includes the language confirmation.
 
-**Revisão D-14 — faixas horizontais (pedido do usuário 2026-12-17):** o hub passou de 3 colunas verticais para 3 faixas horizontais empilhadas (título acima dos controles), porque a busca de foco geométrica do Compose tornava a navegação entre colunas imprevisível (ex.: ↓ a partir do slider de Brilho saltava para o stepper do Agendamento). Modelo de navegação: ↑/↓ = faixa/linha vizinha mais próxima; ←/→ = dentro da linha (slider ajusta o valor; sair do slider = ↑/↓). A faixa do Agendamento usa 2 linhas em 960dp de largura (6 controles não cabem em uma linha). O hub ganha rolagem vertical como rede de segurança para o caso banner+540dp. Geometria verificada por teste (`HubStripGeometryTest`: faixas empilhadas, largura total, sliders da linha 2 abaixo dos steppers) e por screenshots em emulador.
-| Vazio/erro | agendamento off → campos desabilitados + chip "Inativo"; permissão negada → banner + efeitos bloqueados | Recuperação pelo dialog |
+**D-14 revision — horizontal strips (user request 2026-12-17):** the hub went from 3 vertical columns to 3 stacked horizontal strips (title above the controls), because Compose's geometric focus search made navigation between columns unpredictable (e.g., ↓ from the Brightness slider jumped to the Scheduling stepper). Navigation model: ↑/↓ = nearest adjacent strip/row; ←/→ = within the row (the slider adjusts the value; exiting the slider = ↑/↓). The Scheduling strip uses 2 rows at 960dp width (6 controls do not fit in one row). The hub gains vertical scrolling as a safety net for the banner+540dp case. Geometry verified by test (`HubStripGeometryTest`: stacked strips, full width, row 2 sliders below the steppers) and by screenshots on the emulator.
+| Empty/error | scheduling off → fields disabled + "Inactive" chip; permission denied → banner + effects blocked | Recovery via the dialog |
 
-## Tokens (semânticos derivado do ícone — tema "noite/luz")
-Paleta retrabalhada a partir das cores do ícone (céu noturno + luz âmbar + branco quente + cinza estrela), como pedido do usuário (2026-12-16):
+## Tokens (semantics derived from the icon — "night/light" theme)
+Palette reworked from the icon's colors (night sky + amber light + warm white + star gray), as requested by the user (2026-12-16):
 
-| Token | Valor | Papel |
+| Token | Value | Role |
 |---|---|---|
-| `surface` | #10182B | fundo (céu noturno do ícone) |
-| `surface-raised` | #1B2233 | zonas/cartões/dialog (metade escurecida da tela do ícone) |
-| `surface-focus` | #263248 | fundo sob foco / segmento selecionado |
-| `border-subtle` | #2E3A52 | bordas (suporte da TV do ícone) |
-| `text-primary` | #F7F1E3 | texto principal e valores (branco quente derivado da luz #FFDE8A) |
-| `text-secondary` | #9AA7BD | dicas e textos secundários (cinza azulado) |
-| `text-disabled` | #7D8896 | desabilitados e dica de rodapé (≥4.5:1 sobre `surface`) |
-| `accent-primary` / ring | #FFC24B | interação, foco, seleção, slider (luz âmbar de lua/sol do ícone) |
-| `accent-contrast` | #10182B | texto sobre accent |
-| `status-on` | #FFC24B | ativo/ligado — "luz acesa" (mesma luz do ícone) |
-| `status-off` | #5B6472 | inativo/desligado (cinza estrela do ícone) |
-| `danger` | #F87171 | banner bloqueante de permissão e botão **−** (vermelho) |
-| `plus-blue` | #4DA3FF | botão **+** (azul) — contraste sobre `surface-raised` ≈6.1:1 (≥3:1 WCAG AA não-textual) |
-| `track` | #232E45 | trilhas de slider/pill off |
+| `surface` | #10182B | background (the icon's night sky) |
+| `surface-raised` | #1B2233 | zones/cards/dialog (darkened half of the icon screen) |
+| `surface-focus` | #263248 | background under focus / selected segment |
+| `border-subtle` | #2E3A52 | borders (the icon's TV stand) |
+| `text-primary` | #F7F1E3 | primary text and values (warm white derived from the #FFDE8A light) |
+| `text-secondary` | #9AA7BD | hints and secondary text (bluish gray) |
+| `text-disabled` | #7D8896 | disabled and footer hint (≥4.5:1 on `surface`) |
+| `accent-primary` / ring | #FFC24B | interaction, focus, selection, slider (the icon's amber moon/sun light) |
+| `accent-contrast` | #10182B | text on accent |
+| `status-on` | #FFC24B | active/on — "light on" (the same light as the icon) |
+| `status-off` | #5B6472 | inactive/off (the icon's star gray) |
+| `danger` | #F87171 | blocking permission banner and **−** button (red) |
+| `plus-blue` | #4DA3FF | **+** button (blue) — contrast on `surface-raised` ≈6.1:1 (≥3:1 WCAG AA non-textual) |
+| `track` | #232E45 | slider/pill off tracks |
 
-**Semântica dos botões +/− (revisão 2026-12-16):** `−` em vermelho (`danger`), `+` em azul (`plus-blue`), ambos WCAG AA: borda/glyph colorido sobre `surface-raised` ≥3:1 (− ≈5.8:1, + ≈6.1:1); nos estados sólidos (pressed/selected) o glyph usa `accent-contrast` (#10182B) sobre a cor cheia (≥6:1). Estados definidos no quadro `Spec / Steppers`:
-| Estado | Aparência |
+**+/− button semantics (revision 2026-12-16):** `−` in red (`danger`), `+` in blue (`plus-blue`), both WCAG AA: colored border/glyph on `surface-raised` ≥3:1 (− ≈5.8:1, + ≈6.1:1); in the solid states (pressed/selected) the glyph uses `accent-contrast` (#10182B) on the full color (≥6:1). States defined in the `Spec / Steppers` frame:
+| State | Appearance |
 |---|---|
-| default | fundo `surface-raised`, borda 2px na cor do botão, glyph na cor |
-| hover (→ **foco** no TV) | fundo com tinte da cor (25%), borda na cor, glyph na cor, ring accent 2px |
-| onclick (→ **pressed**) | fundo sólido na cor, glyph `accent-contrast` |
-| selected (→ engajado) | fundo sólido na cor + ring accent |
+| default | `surface-raised` background, 2px border in the button's color, glyph in the color |
+| hover (→ **focus** on TV) | background with color tint (25%), border in the color, glyph in the color, 2px accent ring |
+| onclick (→ **pressed**) | solid background in the color, `accent-contrast` glyph |
+| selected (→ engaged) | solid background in the color + accent ring |
 
-Mapeamento TV: não há ponteiro — `hover` materializa como foco D-pad, `onclick` como pressionado transitório, `selected` como foco engajado.
+TV mapping: there is no pointer — `hover` materializes as D-pad focus, `onclick` as transient pressed, `selected` as engaged focus.
 
-**Estenda a todos os botões (consistência Nielsen #4, pedido do usuário 2026-12-16):** o mesmo sistema de 4 estados aplica às classes **primário** (Salvar / Conceder permissão), **secundário** (Abrir configurações / Verificar novamente / Cancelar / Configurar) e **segmento** (PT | EN), documentadas no quadro `Spec / Steppers`:
-| Classe | default | hover (foco) | onclick (pressed) | selected |
+**Extended to all buttons (Nielsen consistency #4, user request 2026-12-16):** the same 4-state system applies to the **primary** (Save / Grant permission), **secondary** (Open settings / Check again / Cancel / Configure) and **segment** (PT | EN) classes, documented in the `Spec / Steppers` frame:
+| Class | default | hover (focus) | onclick (pressed) | selected |
 |---|---|---|---|---|
-| primário | accent sólido + glyph `accent-contrast` | accent + ring accent | accent escurecido (#E0A836) | accent + ring |
-| secundário | `surface-raised` + borda subtle + texto claro | `surface-focus` + borda accent + ring | accent sólido + glyph escuro | accent sólido + ring |
-| segmento | transparente + borda subtle + texto secondary | `surface-focus` + borda accent + ring | accent sólido + glyph escuro | `surface-focus` + borda accent (seleção atual) |
+| primary | solid accent + `accent-contrast` glyph | accent + accent ring | darkened accent (#E0A836) | accent + ring |
+| secondary | `surface-raised` + subtle border + light text | `surface-focus` + accent border + ring | solid accent + dark glyph | solid accent + ring |
+| segment | transparent + subtle border + secondary text | `surface-focus` + accent border + ring | solid accent + dark glyph | `surface-focus` + accent border (current selection) |
 
-**Semântica (narrativa dia/noite):** *luz* = interação/ativo (amber acende o que está ligado: slider, toggle, chip, botão primário); *noite* = superfície (navy); *branco quente* = dado/legibilidade; *cinza estrela* = secundário/inativo. Accent nunca comunica estado de dado. Contrastes verificados: `accent` sobre `surface` ≈ 10:1; `text-primary` sobre `surface` ≈ 15:1; `text-secondary` ≈ 7:1; todos ≥4.5:1.
+**Semantics (day/night narrative):** *light* = interaction/active (amber lights up what is on: slider, toggle, chip, primary button); *night* = surface (navy); *warm white* = data/legibility; *star gray* = secondary/inactive. Accent never communicates data state. Verified contrasts: `accent` on `surface` ≈ 10:1; `text-primary` on `surface` ≈ 15:1; `text-secondary` ≈ 7:1; all ≥4.5:1.
 
-## Tipografia
-- **Fontes (decisão do usuário, reforçada em 2026-12-16):** títulos em **Google Sans Flex** (sucessora da Google Sans, Bold — title 56, heading 36, steppers 48); descrições/labels/valores em **Roboto** (Regular/Medium/Bold — labels 28, corpo 28, valores 28, small 24). Roboto é a fonte do sistema Android TV, reforçando a coerência de plataforma.
-- **Verificado nesta sessão:** a família "Google Sans" não existe no sandbox do Figma MCP (erro confirmado: family does not exist); "Google Sans Flex" carrega com todos os estilos (Thin→Black). Estilos de texto `gs-*` já declarados com as fontes finais, line-height (115–145%) e letter-spacing (title −0.5px, heading −0.2px).
-- Números comparáveis com tabular-nums no protótipo HTML.
+## Typography
+- **Fonts (user decision, reinforced on 2026-12-16):** titles in **Google Sans Flex** (successor to Google Sans, Bold — title 56, heading 36, steppers 48); descriptions/labels/values in **Roboto** (Regular/Medium/Bold — labels 28, body 28, values 28, small 24). Roboto is the Android TV system font, reinforcing platform coherence.
+- **Verified in this session:** the "Google Sans" family does not exist in the Figma MCP sandbox (confirmed error: family does not exist); "Google Sans Flex" loads with all styles (Thin→Black). `gs-*` text styles already declared with the final fonts, line-height (115–145%) and letter-spacing (title −0.5px, heading −0.2px).
+- Comparable numbers with tabular-nums in the HTML prototype.
 
-## Rodada de melhoria a fundo (concluída)
-Correções de causa raiz sobre as queixas do usuário (ícone, espaçamento, centralização, tipografia):
-1. **Ícone do app (revisão 6):** corte diagonal suave **bottom-left→top-right** (borda de círculo gigante R=300, sem serrilhado/rotação/gradiente); **sol com 4 raios simétricos e gap uniforme de 2px** (bug corrigido: raios direita/base tocavam o círculo enquanto topo/esquerda tinham gap); **lua crescente bottom-right**; **5 estrelas** no céu noturno posicionadas fora da linha divisória e da lua. Sem frame da TV. Screenshot dedicado: `prototype/screenshots/figma-icon.png`.
-2. **Paleta derivada do ícone:** semântica dia/noite retrabalhada (ver tabela de tokens) — luz âmbar = aceso/interação; navy = superfície; branco quente = texto; cinza estrela = secundário/inativo.
-3. **Espaçamento (causa raiz encontrada):** a lacuna entre zonas (32px) era **menor que 2×** a lacuna interna — violava o critério de aceite 2. Corrigido: zonas de 544px com lacuna **48px = 3× a lacuna interna de 16px**; ritmo interno uniforme de 16 (auditado por Plugin API: gaps 16–17px, arredondamento de linha).
-4. **Centralização (causa raiz encontrada):** textos posicionados com y fixo não centravam (height varia por fonte/idioma). Introduzidos helpers `vc()`/`ctr2()` que centram pela **altura medida** do texto — chip, segmentos PT/EN, botões do banner, steppers, toggles e rodapé agora centralizados por medição. **Reforço (2026-12-16):** o chip "Ativo" tinha grupo dot+texto em x fixo (16/48) → margens assimétricas (16 vs 52); corrigido para centralização horizontal do grupo por medição (margens 42/42 simétricas).
-5. **Tipografia:** Google Sans Flex (títulos) + Roboto (descrições) — ver seção acima.
-6. **Scan completo de layout (auditoria automatizada via Plugin API):** ritmo interno (gaps 16 medidos, não assumidos), padding de zona 32, valores alinhados à direita, ícone centrado no heading, eixo óptico da topbar, centro dos botões do banner (coords relativas), gap do rodapé 32 + safe area, ausência de glifos emoji. Duas rodadas de correção de fórmulas do próprio scan (coords absolutas vs relativas; ícones 28px filtrados do conjunto de controles) → resultado final: **0 inconsistências**.
-7. **Ícones nativos (estilo Material, desenhados com primitivos vetoriais):** sol (Tela), lua (Conforto noturno), relógio (Agendamento), círculo de alerta (banner), plus/minus (steppers), cadeado (dialog). Racional: a plataforma Android TV usa iconografia Material; ícones nativos melhoram reconhecimento (heurística 6) sem depender de texto. Hint do slider reescrito sem glifos emoji ("Use as setas para ajustar").
-8. **Falha do scan identificada e corrigida (2026-12-16):** o usuário apontou que o scan "falhou" — auditoria numérica revelou que as **linhas de steppers e o botão Salvar** da zona Agendamento estavam em `x=0` (sem o padding 32 da zona), enquanto toggle/sliders usavam `x=32` → labels colados à borda esquerda do cartão e botão `+` desalinhado da borda direita comum (`Ativado`/`70%`). Causa da falha do scan: checava ritmo vertical e valores *dentro* dos grupos, mas não o **padding horizontal das linhas relativas à zona**. Scan estendido (todas as linhas: `x=32` e `x+width=512`) → **0 inconsistências**; nós movidos e screenshot re-inspecionado.
-- **Verificação pós-rodada:** scan completo de layout com **0 inconsistências** + gate B/B2 via Plugin API com **0 violações** + auditoria de ritmo; screenshots `figma-hub.png` / `figma-dialog.png` / `figma-icon.png` re-inspecionados (ícones nativos legíveis, banner com alerta, steppers com plus/minus, zonas alinhadas, rodapé na safe area).
+## Deep improvement round (completed)
+Root-cause fixes for the user's complaints (icon, spacing, centering, typography):
+1. **App icon (revision 6):** smooth diagonal cut **bottom-left→top-right** (edge of a giant circle R=300, no aliasing/rotation/gradient); **sun with 4 symmetric rays and uniform 2px gap** (bug fixed: the right/bottom rays touched the circle while top/left had a gap); **crescent moon bottom-right**; **5 stars** in the night sky positioned outside the dividing line and the moon. No TV frame. Dedicated screenshot: `prototype/screenshots/figma-icon.png`.
+2. **Palette derived from the icon:** day/night semantics reworked (see token table) — amber light = on/interaction; navy = surface; warm white = text; star gray = secondary/inactive.
+3. **Spacing (root cause found):** the gap between zones (32px) was **less than 2×** the inner gap — violating acceptance criterion 2. Fixed: 544px zones with **48px gap = 3× the 16px inner gap**; uniform inner rhythm of 16 (audited via Plugin API: gaps 16–17px, line rounding).
+4. **Centering (root cause found):** texts positioned with a fixed y did not center (height varies by font/language). Introduced `vc()`/`ctr2()` helpers that center by the text's **measured height** — chip, PT/EN segments, banner buttons, steppers, toggles and footer now centered by measurement. **Reinforcement (2026-12-16):** the "Active" chip had its dot+text group at a fixed x (16/48) → asymmetric margins (16 vs 52); fixed to horizontal centering of the group by measurement (symmetric 42/42 margins).
+5. **Typography:** Google Sans Flex (titles) + Roboto (descriptions) — see section above.
+6. **Full layout scan (automated audit via Plugin API):** inner rhythm (gaps 16 measured, not assumed), zone padding 32, values aligned to the right, icon centered in the heading, topbar optical axis, center of the banner buttons (relative coords), footer gap 32 + safe area, absence of emoji glyphs. Two rounds of formula fixes in the scan itself (absolute vs relative coords; 28px icons filtered out of the control set) → final result: **0 inconsistencies**.
+7. **Native icons (Material style, drawn with vector primitives):** sun (Screen), moon (Night comfort), clock (Scheduling), alert circle (banner), plus/minus (steppers), padlock (dialog). Rationale: the Android TV platform uses Material iconography; native icons improve recognition (heuristic 6) without depending on text. Slider hint rewritten without emoji glyphs ("Use the arrows to adjust").
+8. **Scan failure identified and fixed (2026-12-16):** the user pointed out that the scan "failed" — a numeric audit revealed that the **stepper rows and the Save button** of the Scheduling zone were at `x=0` (without the zone's 32 padding), while toggles/sliders used `x=32` → labels glued to the card's left edge and the `+` button misaligned from the common right edge (`On`/`70%`). Cause of the scan failure: it checked vertical rhythm and values *inside* the groups, but not the **horizontal padding of rows relative to the zone**. Extended scan (all rows: `x=32` and `x+width=512`) → **0 inconsistencies**; nodes moved and screenshot re-inspected.
+- **Post-round verification:** full layout scan with **0 inconsistencies** + gate B/B2 via Plugin API with **0 violations** + rhythm audit; screenshots `figma-hub.png` / `figma-dialog.png` / `figma-icon.png` re-inspected (native icons legible, banner with alert, steppers with plus/minus, zones aligned, footer in the safe area).
 
-## Gates de verificação (resultado)
-Executados na sessão atual via Figma MCP (Plugin API) e screenshots.
+## Verification gates (result)
+Executed in the current session via Figma MCP (Plugin API) and screenshots.
 
-| Gate | Resultado | Detalhes |
+| Gate | Result | Details |
 |---|---|---|
-| A (contraste texto) | **Passa** | Paleta derivada do ícone revalidada: `text-primary` sobre `surface` ≈15:1; `text-secondary` ≈7:1; `text-disabled` (#7D8896) ≈4.9:1; `accent-contrast` sobre `accent-primary` ≈10:1. Todos ≥4.5:1. |
-| A2 (não textual) | **Passa** | Ring/foco (accent âmbar) ≥3:1 contra fundos adjacentes; fill accent vs track ≥3:1; borda pill/status ≥3:1. |
-| B (geometria) | **Passa** | Verificação por Plugin API: nenhum filho excede pai/tela; nenhum texto transborda. Ciclos de correção: slider/thumb, steppers 48px, toggle estado, banner wrap, dialog wrap (violCount final = 0). |
-| B2 (sobreposição) | **Passa** | Nenhuma interseção >25% entre textos; exceção registrada: scrim do dialog sobre o hub (figure-ground intencional) e camada de pré-visualização no protótipo HTML. |
-| C (visual) | **Passa** | Screenshots `prototype/screenshots/figma-hub.png` e `figma-dialog.png` inspecionados: banner com quebra correta, toggles sem colisão, steppers centralizados, zonas alinhadas. |
+| A (text contrast) | **Pass** | Icon-derived palette revalidated: `text-primary` on `surface` ≈15:1; `text-secondary` ≈7:1; `text-disabled` (#7D8896) ≈4.9:1; `accent-contrast` on `accent-primary` ≈10:1. All ≥4.5:1. |
+| A2 (non-textual) | **Pass** | Ring/focus (amber accent) ≥3:1 against adjacent backgrounds; accent fill vs track ≥3:1; pill/status border ≥3:1. |
+| B (geometry) | **Pass** | Verification via Plugin API: no child exceeds parent/screen; no text overflows. Fix cycles: slider/thumb, steppers 48px, toggle state, banner wrap, dialog wrap (final violCount = 0). |
+| B2 (overlap) | **Pass** | No text intersection >25%; registered exception: dialog scrim over the hub (intentional figure-ground) and preview layer in the HTML prototype. |
+| C (visual) | **Pass** | Screenshots `prototype/screenshots/figma-hub.png` and `figma-dialog.png` inspected: banner with correct wrap, toggles without collision, steppers centered, zones aligned. |
 
-**Critério de parada atendido:** gates A/A2/B/B2/C passando, critérios de aceite atendidos, nenhuma severidade 3/4. Ciclos de correção: 3 (limite).
+**Stop criterion met:** gates A/A2/B/B2/C passing, acceptance criteria met, no severity 3/4. Fix cycles: 3 (limit).
 
-## Auditoria heurística (manual)
-A skill `ux-heuristics` está negada pela permissão de config (`ux-*` deny); a auditoria foi feita manualmente pelas 10 heurísticas de Nielsen:
-1. Visibilidade do status: chip, toggles, valores e banner comunicam estado ✓
-2. Linguagem do usuário: termos cotidianos ("Brilho da tela (escurecimento)") ✓
-3. Controle e liberdade: Voltar, Cancelar no dialog, toggles reversíveis ✓
-4. Consistência: padrões únicos de slider/toggle/stepper; convenção D-pad ✓
-5. Prevenção de erro: steppers clampados (RN-03); banner evita falha silenciosa ✓
-6. Reconhecimento: valores e estados sempre visíveis ✓
-7. Flexibilidade: N/A (usuário único de TV)
-8. Minimalismo: sem divisores/decoração redundante ✓
-9. Reconhecer/recuperar erros: banner + dialog orientam; toast confirma ✓
-10. Ajuda: dica de navegação no rodapé ✓
-Nenhuma severidade > 2.
+## Heuristic audit (manual)
+The `ux-heuristics` skill is denied by the config permission (`ux-*` deny); the audit was done manually against Nielsen's 10 heuristics:
+1. Visibility of status: chip, toggles, values and banner communicate state ✓
+2. User language: everyday terms ("Screen brightness (dimming)") ✓
+3. Control and freedom: Back, Cancel in the dialog, reversible toggles ✓
+4. Consistency: single slider/toggle/stepper patterns; D-pad convention ✓
+5. Error prevention: steppers clamped (RN-03); banner avoids silent failure ✓
+6. Recognition: values and states always visible ✓
+7. Flexibility: N/A (single TV user)
+8. Minimalism: no redundant dividers/decoration ✓
+9. Recognize/recover from errors: banner + dialog guide; toast confirms ✓
+10. Help: navigation hint in the footer ✓
+No severity > 2.
 
-## Notas de implementação
-- Figma: frames sem fill explícito ficam brancos na Plugin API → usar `fills=[]` em containers transparentes; centralização de labels por medição de largura do texto; `setCurrentPageAsync` obrigatório; paints não aceitam alias de variável (hex fiel aos tokens, variáveis `color/*` na coleção "TVSC Tokens" como referência).
-- Protótipo HTML espelhado será reconstruído em etapa posterior (decisão de 2026-12-16: rebuild no Figma primeiro).
+## Implementation notes
+- Figma: frames without an explicit fill come out white in the Plugin API → use `fills=[]` on transparent containers; centering labels by measuring text width; `setCurrentPageAsync` mandatory; paints do not accept variable aliases (hex faithful to the tokens, `color/*` variables in the "TVSC Tokens" collection as reference).
+- The mirrored HTML prototype will be rebuilt in a later stage (decision of 2026-12-16: rebuild in Figma first).

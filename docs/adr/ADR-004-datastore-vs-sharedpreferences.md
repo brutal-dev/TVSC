@@ -1,6 +1,6 @@
-# ADR-004 — Preferences DataStore para persistência
+# ADR-004 — Preferences DataStore for persistence
 
-- **Status:** Aceito.
-- **Contexto:** RF-06 (persistência entre sessões/reboots); SharedPreferences faz I/O síncrono na thread principal.
-- **Decisão:** Preferences DataStore (key-value assíncrono, type-safe; verificado na doc oficial).
-- **Consequências:** entidade única `Settings` com StateFlow; sem índices (linha única); sem dados pessoais (LGPD).
+- **Status:** Accepted.
+- **Context:** RF-06 (persistence across sessions/reboots); SharedPreferences does synchronous I/O on the main thread.
+- **Decision:** Preferences DataStore (async, type-safe key-value; verified in the official docs).
+- **Consequences:** single entity `Settings` with StateFlow; no indexes (single row); no personal data (LGPD).

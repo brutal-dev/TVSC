@@ -1,6 +1,6 @@
-# ADR-006 — Módulo único `app`, sem framework de DI
+# ADR-006 — Single module `app`, no DI framework
 
-- **Status:** Aceito.
-- **Contexto:** app pequeno (um hub, três componentes); nenhum requisito justifica multi-módulo ou DI.
-- **Decisão:** módulo Gradle único `app`; injeção manual via construtores; dependências em uma direção (ui → viewmodels → settings/effects/schedule).
-- **Consequências:** build simples (RNF-01); refatoração para módulos só se justificar na Etapa 6/8.
+- **Status:** Accepted.
+- **Context:** small app (one hub, three components); no requirement justifies multi-module or DI.
+- **Decision:** single Gradle module `app`; manual injection via constructors; dependencies in one direction (ui → viewmodels → settings/effects/schedule).
+- **Consequences:** simple build (RNF-01); refactoring into modules only if justified in Stage 6/8.

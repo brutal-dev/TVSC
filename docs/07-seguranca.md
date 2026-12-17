@@ -1,80 +1,80 @@
-# 07 — Segurança: TV Screen Control
+# 07 — Security: TV Screen Control
 
-> Etapa 7. Entrada: `docs/03-arquitetura.md` §5 (modelo de ameaças STRIDE) e §6.
-> Escopo: somente o ambiente do próprio projeto (código local + testes JVM/Robolectric). Nada de ataques a terceiros, testes destrutivos ou negação de serviço.
-> **Aviso: esta revisão por IA não substitui um pentest profissional.**
+> Stage 7. Inputs: `docs/03-arquitetura.md` §5 (STRIDE threat model) and §6.
+> Scope: only the project's own environment (local code + JVM/Robolectric tests). No attacks on third parties, destructive tests, or denial of service.
+> **Notice: this AI review does not replace a professional pentest.**
 
-## 1. Verificação das mitigações previstas (STRIDE, 03-arquitetura §5)
+## 1. Verification of the planned mitigations (STRIDE, 03-arquitetura §5)
 
-| Ameaça | Mitigação prevista | Verificação | Evidência |
+| Threat | Planned mitigation | Verification | Evidence |
 |---|---|---|---|
-| Spoofing | Sem IPC/rede; `exported=false` exceto launcher + boot | Confirmado | `AndroidManifest.xml`: `AlarmReceiver exported=false`; `MainActivity` só `LEANBACK_LAUNCHER`; sem `INTERNET` |
-| Tampering | Settings em DataStore privado; sem backup em rede | Confirmado | `allowBackup=false`; DataStore no files dir do app (`tvsc_settings`) |
-| Repudiation | N/A (sem contas/transações) | N/A | — |
-| Info disclosure | Sem dados pessoais; overlay não captura entrada | Confirmado | `EffectsController`: `FLAG_NOT_TOUCHABLE or FLAG_NOT_FOCUSABLE`; LGPD: zero coleta (01-requisitos) |
-| DoS | ≤2 alarmes por janela; reprogramação idempotente; overlay só desenha quando ativo | Confirmado | `ScheduleController.reschedule` cancela antes de armar; `EffectsController.clear()` remove a janela (teste `EffectsControllerTest`) |
-| Elevation of privilege | Overlay e alarme exato concedidos pelo usuário; degradação não-exata documentada | Confirmado | `ScheduleController.set`: `canScheduleExactAlarms()` → fallback `setWindow` (ADR-002); fluxo de permissão UI (banner/dialog) |
+| Spoofing | No IPC/network; `exported=false` except launcher + boot | Confirmed | `AndroidManifest.xml`: `AlarmReceiver exported=false`; `MainActivity` only `LEANBACK_LAUNCHER`; no `INTERNET` |
+| Tampering | Settings in private DataStore; no network backup | Confirmed | `allowBackup=false`; DataStore in the app's files dir (`tvsc_settings`) |
+| Repudiation | N/A (no accounts/transactions) | N/A | — |
+| Info disclosure | No personal data; overlay does not capture input | Confirmed | `EffectsController`: `FLAG_NOT_TOUCHABLE or FLAG_NOT_FOCUSABLE`; LGPD: zero collection (01-requisitos) |
+| DoS | ≤2 alarms per window; idempotent rescheduling; overlay only draws when active | Confirmed | `ScheduleController.reschedule` cancels before arming; `EffectsController.clear()` removes the window (test `EffectsControllerTest`) |
+| Elevation of privilege | Overlay and exact alarm granted by the user; non-exact degradation documented | Confirmed | `ScheduleController.set`: `canScheduleExactAlarms()` → fallback `setWindow` (ADR-002); permission UI flow (banner/dialog) |
 
-## 2. Revisão OWASP Top 10 (2021) / ASVS como checklist
+## 2. OWASP Top 10 (2021) / ASVS review as checklist
 
-| Item | Applicável? | Status | Evidência |
+| Item | Applicable? | Status | Evidence |
 |---|---|---|---|
-| A01 Controle de acesso | Sim (componentes exportados) | OK com risco aceito S-01 | Manifest; receivers ignoram extras (abaixo) |
-| A02 Criptografia | Não | N/A | Sem segredos/chaves; sem rede |
-| A03 Injeção | Não | N/A | Sem SQL/eval/WebView; intents explícitos (`Intent(context, AlarmReceiver::class.java)`) |
-| A04 Design | Sim | OK | Least privilege: 3 permissões justificadas; overlay flags; sem services permanentes |
-| A05 Configuração | Sim | OK + pendência S-02 | `allowBackup=false`; sem `debuggable` em release (config release na Etapa 8) |
-| A06 Componentes vulneráveis | Sim | Revisão manual feita; scan contínuo pendente (Etapa 8) | Lista de dependências fixadas (abaixo); busca de advisories sem CVE confirmado para o set runtime |
-| A07 Identificação/autenticação | Não | N/A | Sem contas/sessão |
-| A08 Integridade de software/dados | Sim | Parcial | Sem dynamic loading; **assinatura de release pendente (Etapa 8)** |
-| A09 Logs/monitoramento | Sim | OK | Nenhum `Log.`/`println`/`printStackTrace` no código de produção (grep) |
-| A10 SSRF/etc. | Não | N/A | Sem rede, sem fetch de URLs |
+| A01 Access control | Yes (exported components) | OK with accepted risk S-01 | Manifest; receivers ignore extras (below) |
+| A02 Cryptography | No | N/A | No secrets/keys; no network |
+| A03 Injection | No | N/A | No SQL/eval/WebView; explicit intents (`Intent(context, AlarmReceiver::class.java)`) |
+| A04 Design | Yes | OK | Least privilege: 3 justified permissions; overlay flags; no permanent services |
+| A05 Configuration | Yes | OK + open item S-02 | `allowBackup=false`; no `debuggable` in release (release config in Stage 8) |
+| A06 Vulnerable components | Yes | Manual review done; continuous scan pending (Stage 8) | List of pinned dependencies (below); advisory search with no confirmed CVE for the runtime set |
+| A07 Identification/authentication | No | N/A | No accounts/session |
+| A08 Software/data integrity | Yes | Partial | No dynamic loading; **release signature pending (Stage 8)** |
+| A09 Logging/monitoring | Yes | OK | No `Log.`/`println`/`printStackTrace` in production code (grep) |
+| A10 SSRF/etc. | No | N/A | No network, no URL fetching |
 
-**Dependências runtime fixadas (APK):** `androidx.core:core-ktx 1.13.1`, `appcompat 1.7.0`, `activity-compose 1.9.2`, `lifecycle 2.8.7`, `compose ui/material3 1.7.0/1.3.0`, `datastore-preferences 1.1.1`. Test-only (Robolectric/coroutines-test/compose-test) **não** entram no APK. Busca de advisories públicos: nenhum CVE confirmado para essas versões; a verificação automatizada contínua (OSV/dependency-check) fica para o CI da Etapa 8.
+**Pinned runtime dependencies (APK):** `androidx.core:core-ktx 1.13.1`, `appcompat 1.7.0`, `activity-compose 1.9.2`, `lifecycle 2.8.7`, `compose ui/material3 1.7.0/1.3.0`, `datastore-preferences 1.1.1`. Test-only (Robolectric/coroutines-test/compose-test) do **not** end up in the APK. Public advisory search: no confirmed CVE for these versions; continuous automated verification (OSV/dependency-check) is left for the CI in Stage 8.
 
-## 3. Entradas maliciosas e acesso a recursos de outros usuários (ambiente autorizado)
+## 3. Malicious inputs and access to other users' resources (authorized environment)
 
-| Entrada | Malícia testada | Resultado |
+| Input | Malice tested | Result |
 |---|---|---|
-| Percentuais (slider/settings) | −50, 250, 999 | Clamp 0–100 (`SettingsTest`, `EffectsAlphaTest`, `HubViewModelTest`) — sem NaN/overflow |
-| Minutos dos horários | −30 em 00:00, +30 em 23:30, 2000 | Limites 00:00/24:00 (`SettingsTest.stepTime`, `clampMinutes`) |
-| Locale | "fr", "en-US" | Normalizado p/ pt-BR/en (`SettingsTest.locale`) |
-| Intent extras em receivers | broadcast manual com extras | Receivers **não leem** extras (`AlarmReceiver`, `BootReceiver`); recomputam de `Settings` + relógio do sistema |
-| Acesso a dados de outro usuário | — | N/A: sem ContentProvider, sem IPC, sem rede; DataStore é privado por UID |
+| Percentages (slider/settings) | −50, 250, 999 | Clamp 0–100 (`SettingsTest`, `EffectsAlphaTest`, `HubViewModelTest`) — no NaN/overflow |
+| Time minutes | −30 at 00:00, +30 at 23:30, 2000 | Limits 00:00/24:00 (`SettingsTest.stepTime`, `clampMinutes`) |
+| Locale | "fr", "en-US" | Normalized to pt-BR/en (`SettingsTest.locale`) |
+| Intent extras in receivers | manual broadcast with extras | Receivers do **not read** extras (`AlarmReceiver`, `BootReceiver`); they recompute from `Settings` + system clock |
+| Access to another user's data | — | N/A: no ContentProvider, no IPC, no network; DataStore is private per UID |
 
-## 4. Cabeçalhos, CORS, rate limiting, limites, logs
+## 4. Headers, CORS, rate limiting, limits, logs
 
-- **Cabeçalhos/CORS/rate limiting:** N/A — o app não faz nenhuma requisição de rede (sem `INTERNET` no manifest; RNF-05).
-- **Limites de tamanho:** única persistência é key-value local (Settings); sem uploads.
-- **Logs:** nenhum log de produção; nada sensível em stderr (tests não logam dados do usuário).
+- **Headers/CORS/rate limiting:** N/A — the app makes no network requests (no `INTERNET` in the manifest; RNF-05).
+- **Size limits:** the only persistence is local key-value (Settings); no uploads.
+- **Logs:** no production logs; nothing sensitive in stderr (tests do not log user data).
 
-## 5. Segredos no código e no histórico
+## 5. Secrets in code and history
 
-- Grep por `api_key|secret|token|password|credential` no código-fonte: **nenhum occurrence** (apenas nomes de classes de biblioteca em artefatos de build, irrelevantes).
-- O git foi inicializado no release **1.0.0** (repositório GitHub `brutal-dev/TVSC`); secret scanning contínuo (ex.: gitleaks) fica para quando houver CI (pendência de release).
+- Grep for `api_key|secret|token|password|credential` in the source code: **no occurrence** (only library class names in build artifacts, irrelevant).
+- Git was initialized at release **1.0.0** (GitHub repo `brutal-dev/TVSC`); continuous secret scanning (e.g.: gitleaks) is left for when there is CI (release open item).
 
-## 6. Achados
+## 6. Findings
 
-| ID | Achado | Severidade | Correção / aceite | Reteste |
+| ID | Finding | Severity | Fix / acceptance | Retest |
 |---|---|---|---|---|
-| S-01 | `BootReceiver exported=true` aceita `BOOT_COMPLETED` forjado por qualquer app; efeito: reprogramação idempotente dos próprios alarmes (sem exposição de dados) | Baixa | Aceito como risco (prática comum; sem impacto de confidencialidade/integridade) | Revisão de código + teste de cancelamento (`ScheduleControllerTest`) |
-| S-02 | Assinatura de release e R8/minify não configurados | Média (release) | O release 1.0.0 distribui APK de **debug** (sideload pessoal/teste); signing config + minify + secret scanning ficam para uma etapa futura de distribuição formal | Aberto (backlog pós-1.0.0) |
-| S-03 | Build de debug é `debuggable` por padrão | Baixa | Normal para dev; o APK publicado no release 1.0.0 é debug (sideload); release assinado não existe ainda | Aberto (backlog pós-1.0.0) |
+| S-01 | `BootReceiver exported=true` accepts `BOOT_COMPLETED` forged by any app; effect: idempotent rescheduling of its own alarms (no data exposure) | Low | Accepted as risk (common practice; no confidentiality/integrity impact) | Code review + cancellation test (`ScheduleControllerTest`) |
+| S-02 | Release signature and R8/minify not configured | Medium (release) | Release 1.0.0 distributes a **debug** APK (personal/test sideload); signing config + minify + secret scanning are left for a future formal distribution stage | Open (post-1.0.0 backlog) |
+| S-03 | Debug build is `debuggable` by default | Low | Normal for dev; the APK published in release 1.0.0 is debug (sideload); a signed release does not exist yet | Open (post-1.0.0 backlog) |
 
-**Falhas altas/críticas abertas: nenhuma.** Riscos restantes (S-01 aceito; S-02/S-03 backlog pós-1.0.0) registrados no STATUS.
+**Open high/critical failures: none.** Remaining risks (S-01 accepted; S-02/S-03 post-1.0.0 backlog) recorded in STATUS.
 
-## 7. Regressão
+## 7. Regression
 
-Gate re-executado após as mudanças de segurança/QA da Etapa 6: `:app:testDebugUnitTest :core:test :app:lintDebug :app:assembleDebug` → BUILD SUCCESSFUL. Contagem atual no release 1.0.0: **46 testes, 0 falhas** (rodadas 9–16 registradas em `06-testes.md`).
+Gate re-executed after the Stage 6 security/QA changes: `:app:testDebugUnitTest :core:test :app:lintDebug :app:assembleDebug` → BUILD SUCCESSFUL. Current count at release 1.0.0: **46 tests, 0 failures** (rounds 9–16 recorded in `06-testes.md`).
 
-## 8. Saúde da tela (análise 2026-12-17, antes do release 1.0.0)
+## 8. Screen health (analysis 2026-12-17, before release 1.0.0)
 
-Pergunta do usuário: o app pode comprometer a saúde da tela do dispositivo? **Não — pelo desenho atual não há risco direto:**
+User's question: can the app compromise the device's screen health? **No — with the current design there is no direct risk:**
 
-1. **Camada translúcida uniforme em tela cheia** — sem padrões estáticos de alto brilho; burn-in/retention exige conteúdo estático repetido por longos períodos, e a overlay escura uniforme não cria padrão.
-2. **Não altera brilho de hardware nem backlight** — o escurecimento é puramente visual (camada por cima, sem root). Em **OLED/AMOLED**, reduzir a emissão diminui o desgaste dos pixels; em **LCD**, não há efeito sobre o backlight.
-3. **`FLAG_NOT_TOUCHABLE`/`FLAG_NOT_FOCUSABLE`** — a camada nunca intercepta toque ou foco.
-4. **Sem camada residual** — com 0%/inativo a janela é removida do WindowManager (D-12/RNF-07); desde a rodada 13 (singleton por processo, ADR-007) não há empilhamento entre sessões; com morte do processo, as janelas somem.
-5. **Filtro noturno é tint visual** — sem filtro de hardware, sem flicker/PWM adicional.
+1. **Uniform translucent full-screen layer** — no static high-brightness patterns; burn-in/retention requires static content repeated for long periods, and the uniform dark overlay does not create a pattern.
+2. **Does not change hardware brightness or backlight** — the dimming is purely visual (layer on top, without root). On **OLED/AMOLED**, reducing emission decreases pixel wear; on **LCD**, there is no effect on the backlight.
+3. **`FLAG_NOT_TOUCHABLE`/`FLAG_NOT_FOCUSABLE`** — the layer never intercepts touch or focus.
+4. **No residual layer** — at 0%/inactive the window is removed from WindowManager (D-12/RNF-07); since round 13 (singleton per process, ADR-007) there is no stacking between sessions; on process death, the windows disappear.
+5. **Night filter is a visual tint** — no hardware filter, no additional flicker/PWM.
 
-Considerações residuais (não são defeito do app): UI do app aberta e estática por horas em brilho alto é risco genérico de qualquer app estático — o tema escuro (emissão baixa) mitiga; usuário pode compensar a sensação de escuro aumentando o backlight da TV (fora do escopo); o agendamento aplica a mesma camada uniforme, sem riscos adicionais.
+Residual considerations (not app defects): app UI left open and static for hours at high brightness is a generic risk for any static app — the dark theme (low emission) mitigates; the user can compensate for the feeling of darkness by increasing the TV's backlight (out of scope); scheduling applies the same uniform layer, with no additional risks.
