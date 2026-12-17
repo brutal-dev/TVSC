@@ -24,7 +24,7 @@ Android TV **9+ (API 28+)** app that adjusts on-screen visual comfort through a 
 
 ## Release 1.0.0
 
-- Sideload APK: `TVSC-1.0.0-debug.apk` attached to the [v1.0.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0). **Debug** build (personal sideload/test); formal release signing is a future distribution step (see `docs/07-seguranca.md` §6, S-02/S-03).
+- Sideload APK: `TVSC-1.0.0-debug.apk` attached to the [v1.0.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0). **Debug** build (personal sideload/test); formal release signing is a future distribution step (see `docs/07-security.md` §6, S-02/S-03).
 - The only permission required is **overlay** (the app guides the grant flow via banner + dialog).
 
 ### Install on the TV via LocalSend (recommended)
@@ -42,7 +42,7 @@ Alternative sideload methods: `adb install -r TVSC-1.0.0-debug.apk` (USB/ADB ove
 
 ## What the app does (and does not do) to the screen
 
-The app **does not harm the TV screen**: the layer is translucent and uniform across the full screen (no static burn-in patterns), it does not change hardware brightness or backlight, it does not intercept touch, it is removed from the WindowManager when everything is at 0%/inactive and — thanks to the per-process singleton (ADR-007) — it never stacks between sessions. On OLED/AMOLED the lower emission even reduces wear; on LCD there is no backlight effect. Full analysis in `docs/07-seguranca.md` §8 (**Screen health**).
+The app **does not harm the TV screen**: the layer is translucent and uniform across the full screen (no static burn-in patterns), it does not change hardware brightness or backlight, it does not intercept touch, it is removed from the WindowManager when everything is at 0%/inactive and — thanks to the per-process singleton (ADR-007) — it never stacks between sessions. On OLED/AMOLED the lower emission even reduces wear; on LCD there is no backlight effect. Full analysis in `docs/07-security.md` §8 (**Screen health**).
 
 ## Main features
 
@@ -59,11 +59,11 @@ All documentation is in English.
 
 | Doc | Content |
 |---|---|
-| `docs/01-requisitos.md` | RF/RNF requirements, business rules, acceptance criteria |
+| `docs/01-requirements.md` | RF/RNF requirements, business rules, acceptance criteria |
 | `docs/02-ux-ui.md` | Layout (strips D-14), tokens, refinement rounds 1–16, gestaltian audit |
-| `docs/03-arquitetura.md` | Stack, modules, threat model, ADRs |
-| `docs/06-testes.md` | Gates A/A2/B/B2/C, defects D-07…D-20, round log |
-| `docs/07-seguranca.md` | STRIDE/OWASP, findings, **screen health (§8)** |
+| `docs/03-architecture.md` | Stack, modules, threat model, ADRs |
+| `docs/06-testing.md` | Gates A/A2/B/B2/C, defects D-07…D-20, round log |
+| `docs/07-security.md` | STRIDE/OWASP, findings, **screen health (§8)** |
 | `docs/adr/` | ADR-001…ADR-007 (overlay vs hardware, AlarmManager, Compose, DataStore, locales, single module, overlay singleton) |
 | `docs/STATUS.md` | SDLC stages, post-SDLC rounds, open items |
 

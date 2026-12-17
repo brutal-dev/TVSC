@@ -1,11 +1,11 @@
 # 06 — Tests: TV Screen Control
 
-> Stage 6 (QA). Input: `docs/01-requisitos.md` and `docs/03-arquitetura.md` (approved).
+> Stage 6 (QA). Input: `docs/01-requirements.md` and `docs/03-architecture.md` (approved).
 > Gate executed on 2026-12-16: `gradlew :app:testDebugUnitTest :core:test :app:assembleDebug :app:lintDebug` → **BUILD SUCCESSFUL**; **36 tests, 0 failures** (app 18 + core 18). Re-run 2026-12-17 (post-SDLC, D-13r2/D-14/RF-10): **41 tests, 0 failures** (app 23 + core 18). Re-run 2026-12-17 (round 3, D-17..D-19 + `AlarmReceiverTest`): **50 tests, 0 failures** (app 32 + core 18). Re-run 2026-12-17 (round 4, D-20): **52 tests, 0 failures** (app 34 + core 18).
 
 ## 1. RF/RNF matrix → acceptance criterion → test case → result
 
-| RF/RNF | Acceptance criterion (01-requisitos) | Test case | Result | Evidence |
+| RF/RNF | Acceptance criterion (01-requirements) | Test case | Result | Evidence |
 |---|---|---|---|---|
 | RF-01 | Slider 0–100%; proportional overlay; 0% = no overlay | `SettingsTest.clampPercent`, `EffectsAlphaTest.dimAlpha*` | pass | core 5+3 tests |
 | RF-01 | Overlay only with permission; window enters/exits the WM | `EffectsControllerTest` (without permission = no-op; with permission = active; `clear()` removes) | pass | app 3 tests |

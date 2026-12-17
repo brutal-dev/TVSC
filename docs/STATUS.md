@@ -4,13 +4,13 @@
 - **SDLC closed at Stage 7** (Stage 8 waived by user decision, 2026-12-16). Stage 7 approved with accepted risks.
 
 ## Approved
-- **Stage 1 (requirements):** `docs/01-requisitos.md`.
+- **Stage 1 (requirements):** `docs/01-requirements.md`.
 - **Stage 2 (UX/UI):** layout + revisions approved (`−` red / `+` blue buttons WCAG AA; hover/onclick/selected states across all classes; reimagined icon; day/night semantics).
-- **Stage 3 (Architecture):** `docs/03-arquitetura.md` + ADR-001..006; versions validated (Gradle 9.5, AGP 8.13.0, Kotlin 2.2.0).
+- **Stage 3 (Architecture):** `docs/03-architecture.md` + ADR-001..006; versions validated (Gradle 9.5, AGP 8.13.0, Kotlin 2.2.0).
 - **Stage 4 (Backend):** `core` 15/15 tests; `EffectsController` overlay; `ScheduleController` + receivers; APK + lint + tests passing.
 - **Stage 5 (Frontend):** Compose hub + render set + fonts/segment fixed (user feedback 2026-12-16: slider 0% ok, segment "leave it like this", statusOff #707B8C kept).
-- **Stage 6 (QA):** `docs/06-testes.md` — complete matrix, 36 tests 0 failures, defects D-01..D-06 fixed; manual script §3 pending hardware (acceptance recorded).
-- **Stage 7 (Security):** `docs/07-seguranca.md` — approved; **risks S-01/S-02/S-03 accepted by the user (2026-12-16)**; no high/critical failure.
+- **Stage 6 (QA):** `docs/06-testing.md` — complete matrix, 36 tests 0 failures, defects D-01..D-06 fixed; manual script §3 pending hardware (acceptance recorded).
+- **Stage 7 (Security):** `docs/07-security.md` — approved; **risks S-01/S-02/S-03 accepted by the user (2026-12-16)**; no high/critical failure.
 
 ## Stage 5 — implemented (history)
 - Tokens (`ui/theme/Tokens.kt`) and components with default/hover (focus)/pressed/selected states (`ui/components/Controls.kt`, `Icons.kt`).
@@ -42,19 +42,19 @@
 - Not verifiable in JVM: screen reader and real D-pad navigation on TV — left for Stage 6 (QA on device/emulator).
 
 ## Stage 6 — QA (awaiting approval)
-- `docs/06-testes.md`: RF/RNF matrix → criterion → test → result; coverage of happy paths, limits, permissions and extreme data.
+- `docs/06-testing.md`: RF/RNF matrix → criterion → test → result; coverage of happy paths, limits, permissions and extreme data.
 - Gate: **36 tests, 0 failures** (app 18 + core 18) + lint + assemble; RNF-01 measured (median 26 ms); RNF-02 proxy <200 ms; RNF-06 alarm trigger ±5 s.
 - New QA tests: `EffectsAlphaTest` (core), `EffectsControllerTest`, `ScheduleControllerTest`, +4 in `HubViewModelTest` (RF-02/03/06/07).
 - Defects D-01..D-06 fixed with green regression; **no open high/critical defects**.
 - Manual script §3 ready for Android TV hardware/emulator (RF-08, RF-09 partial, startup, background scheduling, CPU at idle).
 
 ## Stage 7 — Security (approved; risks accepted by the user 2026-12-16)
-- `docs/07-seguranca.md`: STRIDE mitigations verified; OWASP Top 10/ASVS review; malicious inputs tested (clamp, time limits, locale, broadcast extras); logs/secrets verified by grep; dependencies reviewed.
+- `docs/07-security.md`: STRIDE mitigations verified; OWASP Top 10/ASVS review; malicious inputs tested (clamp, time limits, locale, broadcast extras); logs/secrets verified by grep; dependencies reviewed.
 - Findings: S-01 (forgeable boot receiver, low, accepted), S-02 (release signing/R8 pending Stage 8), S-03 (debug build debuggable, normal). **No high/critical failure.**
 - Recorded caveat: AI review does not replace a professional pentest.
 
 ## On-device test fixes (2026-12-16/17, post-SDLC — Stage 4 and 5 revisions)
-The user tested the APK on the TV and reported problems; fixed and recorded as D-07..D-13 in `docs/06-testes.md`:
+The user tested the APK on the TV and reported problems; fixed and recorded as D-07..D-13 in `docs/06-testing.md`:
 - **D-07 D-pad unresponsive (high):** initial focus retry (pattern proven on real TVs) + `Key.Enter` on all controls. **Verified on Android TV emulator (API 30 x86)**: initial focus, `←/→` adjust, `↓/←` move focus, `OK` activates.
 - **D-08/D-09 icon (medium):** Figma export → mipmaps + `android:icon`; **rounded corners baked into the PNG** (radius 25%) + banner regenerated in all 5 densities.
 - **D-10 alarms inside the window at non-transition hours (medium, efficiency) — STAGE 4 REVISION, for user review:** `ScheduleController.reschedule` armed elapsed time instead of the next transition. 1-line fix + deterministic test (red→green evidence).
@@ -65,7 +65,7 @@ The user tested the APK on the TV and reported problems; fixed and recorded as D
 
 ## Post-SDLC round 2 (2026-12-17): strip navigation, user feedback and visible focus
 User requests in this session: easier D-pad navigation (horizontal), the user's TV is 4K, haptic/audio feedback + floating notifications, and (condition to wrap up) update documentation + push the repo to GitHub.
-- **New RF-10 (recorded in `docs/01-requisitos.md`):** haptic feedback (system click) + audio feedback when activating controls; Toast for night mode on/off, scheduling on/off, save, invalid window and permission granted/denied (`HubEvent`/`SharedFlow`).
+- **New RF-10 (recorded in `docs/01-requirements.md`):** haptic feedback (system click) + audio feedback when activating controls; Toast for night mode on/off, scheduling on/off, save, invalid window and permission granted/denied (`HubEvent`/`SharedFlow`).
 - **D-14 (redesign, user request):** hub from 3 vertical columns → **3 stacked horizontal strips** (title above the controls); Scheduling strip in 2 rows (6 controls do not fit in 960dp); vertical scrolling as a safety net (banner + 540dp); compact rhythm 16dp between strips so the footer fits at 540dp. **Deterministic navigation:** ↑/↓ by row anchor (FocusRequester + `hasFocus` tracking in the row container); ←/→ geometric within the row; the slider adjusts with ←/→ and exits with ↑/↓.
 - **D-13 rounds 2 to 7:** ~1.05 scale + 4dp rings; focus visual bug (`onFocusChanged` observer after `focusable()`/two observers on the same node receiving `isFocused=false`) fixed with a single observer before `focusable()` + pixel regression; **r4:** scale removed from the slider (pushed the edges off screen — "broken layout"), kept only on compact controls; **r5:** translucent focus panel (45% alpha) with 120 ms fade + inner padding 12×5dp (feedback "softer transparency + more padding"); **r6:** ring at 70% alpha (not solid), inner padding 16×6dp, gaps restored to 8dp, card 14dp (feedback "ring still solid + improved padding"); **r7:** panel/ring breath in/out while focused (`FocusFx.breathEnabled` knob off in JVM tests), panel 35% alpha + ring 60% alpha, 10dp space between Start/End (feedback "breath + transparency + start/end spacing").
 - **D-15 (user bug: "DOWN on Check again jumps to Night comfort"):** banner/topbar entered the row graph (rows −2/−1 with anchors); initial focus retry stops when row 0 is focused; regression in `HubScreenTest` + emulator screenshots (slider → banner → slider). Gate 42/42.
@@ -102,7 +102,7 @@ The user's retest of round 3 reported 2 issues; fixed and recorded as D-20.
 User feedback after the release: app icon missing at the top of the repository; documentation must be in English; badges and tags requested.
 
 - **README (English):** app icon (`prototype/icon-export.png`) centered at the top; 8 shields.io badges (release v1.0.0, Android TV API 28+, Kotlin 2.2.0, Jetpack Compose, 52 tests passing, WCAG 2.2 AA, i18n pt-BR + EN, no internet/telemetry — URLs verified to render); hub screenshots (pt/en); LocalSend install instructions kept (English).
-- **Documentation fully translated to English:** `docs/01-requisitos.md`, `02-ux-ui.md`, `03-arquitetura.md`, `06-testes.md`, `07-seguranca.md`, `adr/ADR-001..007` and `docs/STATUS.md`. Identifiers preserved verbatim (RF/RNF/RN codes, D-xx/D-14rN rounds, ADR numbers, test names/testTags in backticks, screenshot paths, colors, coordinates, commands, dates). **Filenames kept as-is** to preserve existing links/references; renaming to English names would be a separate step if desired.
+- **Documentation fully translated to English:** `docs/01-requirements.md`, `02-ux-ui.md`, `03-architecture.md`, `06-testing.md`, `07-security.md`, `adr/ADR-001..007` and `docs/STATUS.md`. Identifiers preserved verbatim (RF/RNF/RN codes, D-xx/D-14rN rounds, ADR numbers, test names/testTags in backticks, screenshot paths, colors, coordinates, commands, dates). **Filenames renamed to English in round 6** (2026-12-17, user approval): see below.
 - **Tags/topics added to the repo (13):** android-tv, android, kotlin, jetpack-compose, tv-app, overlay, brightness, night-mode, scheduler, accessibility, localization, dpad, wcag. The git tag `v1.0.0` already exists with the release.
 - **Documentation language policy:** all repository documentation is now in English; future updates (including STATUS) must be written in English.
 
@@ -110,10 +110,18 @@ User feedback after the release: app icon missing at the top of the repository; 
 
 User request: the remote repo was pushed with stale screenshots (stage-5 three-column layout, prototype-era dialog card); the documentation language looked divergent; the GitHub About section was still in Portuguese.
 
-- **Documentation language verified — no divergence found:** README and all docs (`01-requisitos`, `02-ux-ui`, `03-arquitetura`, `06-testes`, `07-seguranca`, ADR-001..007, STATUS) are 100% English since commits `c94a2b5`/`f174a4b`/`1d97582`; local `main` and `origin/main` are the same SHA. The only Portuguese left is verbatim identifiers (test names/testTags in backticks, file paths, quoted Figma frame names, quoted user bug reports), preserved by the translation policy.
+- **Documentation language verified — no divergence found:** README and all docs (`01-requirements`, `02-ux-ui`, `03-architecture`, `06-testing`, `07-security`, ADR-001..007, STATUS) are 100% English since commits `c94a2b5`/`f174a4b`/`1d97582`; local `main` and `origin/main` are the same SHA. The only Portuguese left is verbatim identifiers (test names/testTags in backticks, file paths, quoted Figma frame names, quoted user bug reports), preserved by the translation policy.
 - **Render set refreshed** on the Android TV emulator (`tvtest`, 1920×1080 @320, API 30 x86, D-pad via `adb input keyevent`) with the current UI (strips D-14, focus rings D-13, D-17 dialog body, RF-10 footer): `hub-pt.png` (overlay permission granted, defaults 0%/off/off, window 70/30), `hub-en.png` (EN), `hub-agendamento-ativo.png` (schedule enabled, chip Active, window sliders enabled, focus on Enable), `dialog-permissao.png` (current dialog card over the scrimmed hub). Same filenames/paths — README and doc references unchanged. `probe-seg.png` left untouched (orphan audit probe, not referenced by any doc).
 - **GitHub About description translated to English:** "Android TV 9+ app: screen dimming overlay, night mode and time-window scheduling. D-pad, pt-BR/EN, WCAG 2.2 AA, no root, no internet."
 - **Release `v1.0.0` notes translated to English** (were Portuguese; consistent with the repo language policy — the likely source of the user-perceived divergence next to the English docs/README).
+
+## Post-release round 6 (2026-12-17): doc filenames in English
+
+User approval after round 5: rename the Portuguese doc filenames to English and update every reference.
+
+- `git mv`: `01-requisitos.md` → `01-requirements.md`, `03-arquitetura.md` → `03-architecture.md`, `06-testes.md` → `06-testing.md`, `07-seguranca.md` → `07-security.md`, `ADR-006-modulo-unico-sem-di.md` → `ADR-006-single-module-no-di.md`, `ADR-007-overlay-singleton-por-processo.md` → `ADR-007-overlay-singleton-per-process.md`.
+- References updated in README, STATUS, doc cross-references and the v1.0.0 release notes (GitHub). `02-ux-ui.md` and `STATUS.md` were already English; `docs/screenshots/etapa-5/` kept as-is (historical directory name referenced by README/docs/tests).
+- No code change needed: comments cite docs only by the unchanged `02-ux-ui.md` path or ADR numbers.
 
 ## Open items
 - [x] **Retest on the TV** by the user (2026-12-17): approved — "everything working as expected" (positional/symmetric D-pad ↑/↓ navigation, toasts, language, overlay).
@@ -121,9 +129,9 @@ User request: the remote repo was pushed with stale screenshots (stage-5 three-c
 - [ ] **User review of the D-10 fix (Stage 4)** — alarm logic inside the window.
 - [ ] **User review of rounds 2–4** — strips/feedback/focus (round 2), D-17..D-19 (round 3) and D-20 (round 4) — round 4 retest approved; formal doc reviews pending the user's reading.
 - [ ] **Navigation observation (not reported, not fixed):** from Save, → past the end of the row escapes geometrically to the topbar's language segment; containing it would be a future round (user decision).
-- [ ] Remaining items of the manual script in `docs/06-testes.md` §3: startup ≤3 s, background scheduling, CPU at idle, TalkBack — requires hardware; owner: user/QA.
+- [ ] Remaining items of the manual script in `docs/06-testing.md` §3: startup ≤3 s, background scheduling, CPU at idle, TalkBack — requires hardware; owner: user/QA.
 - [ ] Release items (only if there is distribution beyond the personal device): release signing + R8 (S-02), decision on debuggable (S-03).
 - [ ] Optional (not created): local release checklist — offer on demand.
 
 ## Next step
-- Release 1.0.0 **published**; repo polished (English README with icon/badges, all docs in English, 13 topics); round 5 pushed (render set refreshed to the current UI + GitHub About in English). Remaining: user review of D-10 and of rounds 2–5 in the docs; confirmation of which "documentation divergence" the user saw (files are already English — possibly the Portuguese filenames or the stale About); F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants); optional file renames to English names if desired. No steps inside the SDLC (closed at Stage 7).
+- Release 1.0.0 **published**; repo polished (English README with icon/badges, all docs in English, 13 topics); rounds 5–6 pushed (render set refreshed to the current UI; GitHub About + release notes in English; doc filenames in English). Remaining: user review of D-10 and of rounds 2–6 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants). No steps inside the SDLC (closed at Stage 7).

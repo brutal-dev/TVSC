@@ -1,6 +1,6 @@
 # 03 — Architecture: TV Screen Control
 
-> Stage 3. Inputs: `docs/01-requisitos.md` (approved) and `docs/02-ux-ui.md` (approved).
+> Stage 3. Inputs: `docs/01-requirements.md` (approved) and `docs/02-ux-ui.md` (approved).
 > Platform facts verified in the official documentation (Context7, 2026-12-16): `TYPE_APPLICATION_OVERLAY` (API 26+), `SCHEDULE_EXACT_ALARM` (API 31+, granted by the user), `AppCompatDelegate.setApplicationLocales` (appcompat 1.6+), Compose `KeyEvent`/`onPreviewKeyEvent` for D-pad, Preferences DataStore.
 > **Versions pinned and validated by a real build (Stage 4):** Gradle **9.5** (wrapper; AGP 8.x is incompatible with Gradle ≥9.6 per official docs), AGP **8.13.0**, Kotlin **2.2.0** (compatible with Gradle ≥8.14), Compose UI/Material3 **1.7.0/1.3.0**, DataStore **1.1.1**, `compileSdk 35`, `minSdk 28`, `targetSdk 35`, JVM target 21 (JDK 25 on the machine).
 

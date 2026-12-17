@@ -1,17 +1,17 @@
 # 07 — Security: TV Screen Control
 
-> Stage 7. Inputs: `docs/03-arquitetura.md` §5 (STRIDE threat model) and §6.
+> Stage 7. Inputs: `docs/03-architecture.md` §5 (STRIDE threat model) and §6.
 > Scope: only the project's own environment (local code + JVM/Robolectric tests). No attacks on third parties, destructive tests, or denial of service.
 > **Notice: this AI review does not replace a professional pentest.**
 
-## 1. Verification of the planned mitigations (STRIDE, 03-arquitetura §5)
+## 1. Verification of the planned mitigations (STRIDE, 03-architecture §5)
 
 | Threat | Planned mitigation | Verification | Evidence |
 |---|---|---|---|
 | Spoofing | No IPC/network; `exported=false` except launcher + boot | Confirmed | `AndroidManifest.xml`: `AlarmReceiver exported=false`; `MainActivity` only `LEANBACK_LAUNCHER`; no `INTERNET` |
 | Tampering | Settings in private DataStore; no network backup | Confirmed | `allowBackup=false`; DataStore in the app's files dir (`tvsc_settings`) |
 | Repudiation | N/A (no accounts/transactions) | N/A | — |
-| Info disclosure | No personal data; overlay does not capture input | Confirmed | `EffectsController`: `FLAG_NOT_TOUCHABLE or FLAG_NOT_FOCUSABLE`; LGPD: zero collection (01-requisitos) |
+| Info disclosure | No personal data; overlay does not capture input | Confirmed | `EffectsController`: `FLAG_NOT_TOUCHABLE or FLAG_NOT_FOCUSABLE`; LGPD: zero collection (01-requirements) |
 | DoS | ≤2 alarms per window; idempotent rescheduling; overlay only draws when active | Confirmed | `ScheduleController.reschedule` cancels before arming; `EffectsController.clear()` removes the window (test `EffectsControllerTest`) |
 | Elevation of privilege | Overlay and exact alarm granted by the user; non-exact degradation documented | Confirmed | `ScheduleController.set`: `canScheduleExactAlarms()` → fallback `setWindow` (ADR-002); permission UI flow (banner/dialog) |
 
@@ -65,7 +65,7 @@
 
 ## 7. Regression
 
-Gate re-executed after the Stage 6 security/QA changes: `:app:testDebugUnitTest :core:test :app:lintDebug :app:assembleDebug` → BUILD SUCCESSFUL. Current count at release 1.0.0: **46 tests, 0 failures** (rounds 9–16 recorded in `06-testes.md`).
+Gate re-executed after the Stage 6 security/QA changes: `:app:testDebugUnitTest :core:test :app:lintDebug :app:assembleDebug` → BUILD SUCCESSFUL. Current count at release 1.0.0: **46 tests, 0 failures** (rounds 9–16 recorded in `06-testing.md`).
 
 ## 8. Screen health (analysis 2026-12-17, before release 1.0.0)
 
