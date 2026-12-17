@@ -85,6 +85,11 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
     // determinístico (D-14); o banner e a topbar entram no grafo para o D-pad
     // não "pular" faixas a partir deles.
     val anchors = remember { Array(7) { FocusRequester() } }
+    // D-19: anchor do botão Salvar — ↑ a partir de "Brilho na janela" (slider
+    // direito da linha 3) aterrissa aqui (simétrico: slider direito → último
+    // controle da linha de agendamento). Salvar não é âncora de linha, então
+    // tem FocusRequester próprio.
+    val salvarAnchor = remember { FocusRequester() }
     var focusedRow by remember { mutableStateOf(0) }
     // D-14r11: qual slider da linha 3 está focado (0 = Intensidade noturna,
     // 1 = Brilho na janela); usado pelo grafo ↑/↓ entre os dois.
@@ -164,6 +169,22 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                     (e.key == Key.DirectionUp || e.key == Key.DirectionDown)
                 ) {
                     val dir = if (e.key == Key.DirectionDown) 1 else -1
+                    // D-19 (decisão do usuário): ↑ a partir da linha dos sliders da
+                    // janela (linha 3) sai da linha de forma SIMÉTRICA — cada slider
+                    // sobe para o controle correspondente da linha de agendamento:
+                    // "Intensidade noturna" (esq) -> Ativar; "Brilho na janela"
+                    // (dir) -> Salvar. Evita o "degrau" ↑→Intensidade noturna que
+                    // prendia o foco na mesma linha. ←/→ continua trocando entre os
+                    // dois sliders (clickToAdjust); ↓ mantém as sub-linhas (D-14r11).
+                    if (focusedRow == 3 && dir == -1) {
+                        val upTarget = if (schedSub == 1) salvarAnchor else anchors[4]
+                        try {
+                            upTarget.requestFocus()
+                        } catch (_: Throwable) {
+                            // âncora não anexada/não focável: foco permanece
+                        }
+                        return@onPreviewKeyEvent true
+                    }
                     // D-14r11: linha 3 tem dois sliders lado a lado — o grafo os
                     // trata como sub-linhas virtuais (3 e 4): ↓ sai de
                     // "Intensidade noturna" para "Brilho na janela" sem o ritual
@@ -337,7 +358,9 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                         Spacer(Modifier.weight(1f))
                         PrimaryButton(
                             text = stringResource(R.string.save),
-                            modifier = Modifier.width(150.dp),
+                            // D-19: anchor para ↑ simétrico a partir de "Brilho na
+                            // janela"; testTag para verificação em teste.
+                            modifier = Modifier.width(150.dp).focusRequester(salvarAnchor).testTag("btn-salvar"),
                         ) { feedback(); vm.save() }
                     }
                     Spacer(Modifier.height(Tv.gapInner))

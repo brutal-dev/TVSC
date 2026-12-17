@@ -23,7 +23,7 @@
     <string name="open_settings">Open settings</string>
     <string name="recheck">Check again</string>
     <string name="dialog_title">Overlay permission</string>
-    <string name="dialog_body">On a real device, this would open the Android TV settings. In the prototype, simulate the grant.</string>
+    <string name="dialog_body">Tap Grant permission to open Android TV settings and enable the overlay for this app. Then come back and use Check again.</string>
     <string name="grant">Grant permission</string>
     <string name="cancel">Cancel</string>
     <string name="chip_active">Active</string>

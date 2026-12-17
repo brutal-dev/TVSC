@@ -23,7 +23,7 @@
     <string name="open_settings">Abrir configurações</string>
     <string name="recheck">Verificar novamente</string>
     <string name="dialog_title">Permissão de sobreposição</string>
-    <string name="dialog_body">Em um dispositivo real, isto abriria as configurações do Android TV. No protótipo, simule a concessão.</string>
+    <string name="dialog_body">Toque em Conceder permissão para abrir as configurações do Android TV e ativar a sobreposição para este app. Em seguida, volte e use Verificar novamente.</string>
     <string name="grant">Conceder permissão</string>
     <string name="cancel">Cancelar</string>
     <string name="chip_active">Ativo</string>

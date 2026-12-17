@@ -252,9 +252,11 @@ class HubScreenTest {
         compose.onNodeWithTag("slider-intensidade-janela").performKeyPress(down)
         compose.waitForIdle()
         compose.onNodeWithTag("slider-brilho-janela").assertIsFocused()
+        // D-19: ↑ a partir de "Brilho na janela" sai da linha dos sliders de
+        // forma simétrica -> Salvar (controle correspondente da linha de cima).
         compose.onNodeWithTag("slider-brilho-janela").performKeyPress(up)
         compose.waitForIdle()
-        compose.onNodeWithTag("slider-intensidade-janela").assertIsFocused()
+        compose.onNodeWithTag("btn-salvar").assertIsFocused()
     }
 
     @Test

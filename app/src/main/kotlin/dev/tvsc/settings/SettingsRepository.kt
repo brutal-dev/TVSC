@@ -70,4 +70,14 @@ class SettingsRepository(private val context: Context) {
     suspend fun saveEffects(state: AppState) {
         _effects.value = state
     }
+
+    /**
+     * D-18: limpa todas as preferências (volta aos defaults). O delegate
+     * `preferencesDataStore` cacheia a instância E o estado em memória entre classes
+     * de teste no Robolectric — apagar o arquivo não basta. Usado nos testes para
+     * isular classes que compartilham o DataStore cacheado.
+     */
+    suspend fun clear() {
+        context.dataStore.edit { it.clear() }
+    }
 }

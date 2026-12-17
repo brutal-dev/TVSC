@@ -48,8 +48,14 @@ class HubViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow(HubUiState())
     val state: StateFlow<HubUiState> = _state
 
-    /** RF-10: eventos para notificações flutuantes (replay=1: collector nunca perde o último). */
-    private val _events = MutableSharedFlow<HubEvent>(replay = 1, extraBufferCapacity = 8)
+    /** RF-10: eventos para notificações flutuantes.
+     *  D-18 (bug do usuário): replay=0 — com replay=1 o SharedFlow reentregava o
+     *  ÚLTIMO evento a um collector novo. Ao trocar o idioma, setApplicationLocales
+     *  recria a Activity mas o ViewModel sobrevive; o HubScreen recomposto assinava
+     *  de novo e recebia o evento obsoleto (toast fantasma). Em produção o collector
+     *  assina na composição — antes de qualquer ação do usuário — então nenhum evento
+     *  se perde. O teste RF-10 aguarda a assinatura (subscriptionCount) antes de emitir. */
+    private val _events = MutableSharedFlow<HubEvent>(replay = 0, extraBufferCapacity = 8)
     val events: SharedFlow<HubEvent> = _events.asSharedFlow()
 
     init { refresh(initial = true) }

@@ -2,9 +2,12 @@ package dev.tvsc
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import dev.tvsc.settings.SettingsRepository
 import dev.tvsc.ui.hub.HubEvent
 import dev.tvsc.ui.hub.HubUiState
 import dev.tvsc.ui.hub.HubViewModel
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,6 +39,19 @@ class HubViewModelTest {
         return predicate()
     }
 
+    /**
+     * D-18: isola o DataStore — limpa as preferências antes de cada teste. O delegate
+     * `preferencesDataStore` cacheia a instância e o estado em memória entre classes
+     * de teste no Robolectric; sem isto, um teste anterior (ex.: AlarmReceiverTest)
+     * vaza estado e trava o `load()`/`save()` deste.
+     */
+    @Before
+    fun resetDataStore() {
+        runBlocking {
+            SettingsRepository(ApplicationProvider.getApplicationContext<Application>()).clear()
+        }
+    }
+
     @Test
     fun `brightness e clampado (RN-03)`() {
         val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
@@ -60,9 +76,14 @@ class HubViewModelTest {
         val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
         assertTrue(await { !vm.state.value.loading })
         val events = mutableListOf<HubEvent>()
-        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
-            vm.events.toList(events)
-        }
+        // D-18: replay=0 não retém eventos para assinantes tardios. UNDISPATCHED
+        // executa o collector até o primeiro ponto de suspensão (a assinatura do
+        // SharedFlow dentro de collect) de forma síncrona — garante assinatura
+        // antes de emitir, sem race nem dependência de subscriptionCount.
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+            .launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                vm.events.toList(events)
+            }
         vm.toggleNight()
         assertTrue(await { vm.state.value.settings.nightEnabled })
         assertTrue(await { events.contains(HubEvent.NightOn) }, "evento NightOn deveria ser emitido")
