@@ -11,6 +11,7 @@
 - **Stage 5 (Frontend):** Compose hub + render set + fonts/segment fixed (user feedback 2026-12-16: slider 0% ok, segment "leave it like this", statusOff #707B8C kept).
 - **Stage 6 (QA):** `docs/06-testing.md` — complete matrix, 36 tests 0 failures, defects D-01..D-06 fixed; manual script §3 pending hardware (acceptance recorded).
 - **Stage 7 (Security):** `docs/07-security.md` — approved; **risks S-01/S-02/S-03 accepted by the user (2026-12-16)**; no high/critical failure.
+- **Post-release rounds 5–6 (2026-12-17, user approval):** render set refreshed to the current UI on the TV emulator; GitHub About, release notes and doc filenames in English.
 
 ## Stage 5 — implemented (history)
 - Tokens (`ui/theme/Tokens.kt`) and components with default/hover (focus)/pressed/selected states (`ui/components/Controls.kt`, `Icons.kt`).
@@ -134,4 +135,4 @@ User approval after round 5: rename the Portuguese doc filenames to English and 
 - [ ] Optional (not created): local release checklist — offer on demand.
 
 ## Next step
-- Release 1.0.0 **published**; repo polished (English README with icon/badges, all docs in English, 13 topics); rounds 5–6 pushed (render set refreshed to the current UI; GitHub About + release notes in English; doc filenames in English). Remaining: user review of D-10 and of rounds 2–6 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants). No steps inside the SDLC (closed at Stage 7).
+- Release 1.0.0 **published**; repo polished (English README with icon/badges, all docs in English, 13 topics); rounds 5–6 pushed (render set refreshed to the current UI; GitHub About + release notes in English; doc filenames in English); **session closed with user approval (2026-12-17)**. Future sessions: user review of D-10 and of rounds 2–6 in the docs; F4/F8 decision (S2 open items from the audit); → observation from Save (future round if the user wants). No steps inside the SDLC (closed at Stage 7).
