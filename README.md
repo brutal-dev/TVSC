@@ -5,7 +5,20 @@ App para **Android TV 9+ (API 28+)** que ajusta o conforto visual da tela por **
 ## Release 1.0.0
 
 - APK de sideload: `TVSC-1.0.0-debug.apk` anexo na [release v1.0.0](../../releases/tag/v1.0.0). Build **debug** (sideload pessoal/teste); assinatura de release formal fica para uma etapa futura de distribuição (ver `docs/07-seguranca.md` §6, S-02/S-03).
-- Instale na TV por sideload (ADB / arquivo na rede / pendrive conforme o aparelho); a única permissão necessária é **sobreposição** (o app orienta o fluxo de concessão por banner + dialog).
+- A única permissão necessária é **sobreposição** (o app orienta o fluxo de concessão por banner + dialog).
+
+### Instalar na TV via LocalSend (recomendado)
+
+O **LocalSend** (gratuito e open source, similar ao AirDrop em rede local) permite enviar o APK direto para a TV, sem pendrive nem ADB:
+
+1. Instale o **LocalSend** na TV e no computador (ou celular). Na Android TV, se o app não aparecer na loja do aparelho, sideload do APK do LocalSend (site oficial: localsend.org).
+2. Garanta que TV e computador estejam na **mesma rede** (o LocalSend descobre os dispositivos na rede local).
+3. No computador, baixe o `TVSC-1.0.0-debug.apk` da [release v1.0.0](../../releases/tag/v1.0.0).
+4. No LocalSend do computador, selecione o arquivo e envie para a TV (destino aparece na lista de dispositivos).
+5. Na TV, **aceite o arquivo recebido** no LocalSend e conclua a instalação (aceite instalar de origem externa, se o aparelho avisar).
+6. Abra o **TV Screen Control** e conceda a permissão de sobreposição pelo banner que o app mostra.
+
+Alternativas de sideload: `adb install -r TVSC-1.0.0-debug.apk` (USB/com rede ADB) ou arquivo em pendrive/rede conforme o aparelho.
 
 ## O que o app faz (e não faz) com a tela
 
@@ -40,4 +53,4 @@ Requer JDK 21 + Android SDK. Gate completo:
 gradlew.bat :app:testDebugUnitTest :core:test :app:assembleDebug :app:lintDebug
 ```
 
-46 testes unitários (Robolectric/compose-test), 0 falhas no release 1.0.0.
+52 testes unitários (Robolectric/compose-test), 0 falhas no release 1.0.0 (rodadas pós-SDLC D-07…D-20 incluídas).
