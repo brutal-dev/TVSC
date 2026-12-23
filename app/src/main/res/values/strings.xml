@@ -17,6 +17,7 @@
     <string name="win_bright">Brilho na janela</string>
     <string name="warn_slider_sched">Ajuste dos sliders disponível com o agendamento ativado</string>
     <string name="warn_slider_night">Ajuste do filtro disponível com o modo noturno ativado</string>
+    <string name="warn_degraded_sched">Sem permissão de alarme exato: o agendamento pode atrasar</string>
     <string name="save">Salvar</string>
     <string name="banner_title">Permissão de sobreposição necessária</string>
     <string name="banner_body">O app precisa da permissão de sobreposição para aplicar os efeitos.</string>

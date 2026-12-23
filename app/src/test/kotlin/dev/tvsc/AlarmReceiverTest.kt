@@ -3,6 +3,7 @@ package dev.tvsc
 import android.app.AlarmManager
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import dev.tvsc.core.Effects
 import dev.tvsc.core.Schedule
@@ -11,6 +12,7 @@ import dev.tvsc.schedule.ScheduleController
 import dev.tvsc.schedule.resolveAppliedEffects
 import dev.tvsc.schedule.runAlarmWork
 import dev.tvsc.schedule.runBootWork
+import dev.tvsc.schedule.runPermissionWork
 import dev.tvsc.settings.SettingsRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -145,6 +147,45 @@ class AlarmReceiverTest {
         assertNotNull(
             shadow.nextScheduledAlarm,
             "boot deve rearmar o agendamento persistido, não cancelá-lo (D-17 A2)",
+        )
+    }
+
+    /**
+     * D-22 (ADR-002 — "reagenda quando a permissão é concedida"): ao mudar o estado
+     * da permissão de alarme exato, a cadeia deve ser rearmada com as settings
+     * persistidas (mesma lógica do boot).
+     */
+    @Test
+    fun `permission receiver reagenda com a janela do usuario (D-22, ADR-002)`() {
+        val ctx = ApplicationProvider.getApplicationContext<Application>()
+        val shadow = alarmShadow()
+        val now = ScheduleController.nowMinutes()
+        val start = (now + 120) % 1440
+        val end = (now + 240) % 1440
+        val repo = SettingsRepository(ctx)
+        runBlocking {
+            repo.save(Settings(scheduleEnabled = true, startMinutes = start, endMinutes = end))
+            runPermissionWork(ctx)
+        }
+        assertNotNull(
+            shadow.nextScheduledAlarm,
+            "mudanca de permissao deve rearmar o agendamento persistido (D-22)",
+        )
+    }
+
+    /**
+     * D-22: o manifest deve registrar o receiver do broadcast
+     * ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED (senão o rearme nunca
+     * dispara no dispositivo).
+     */
+    @Test
+    fun `manifest registra o receiver do estado da permissao de alarme (D-22)`() {
+        val ctx = ApplicationProvider.getApplicationContext<Application>()
+        val intent = Intent(AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)
+        val receivers = ctx.packageManager.queryBroadcastReceivers(intent, 0)
+        assertTrue(
+            receivers.any { it.activityInfo.name == "dev.tvsc.schedule.ExactAlarmPermissionReceiver" },
+            "manifest deve registrar o receiver do broadcast de permissão (D-22)",
         )
     }
 

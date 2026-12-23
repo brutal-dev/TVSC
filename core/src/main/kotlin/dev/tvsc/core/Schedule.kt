@@ -2,7 +2,7 @@ package dev.tvsc.core
 
 /**
  * Janela agendada (RN-01: pode cruzar a meia-noite).
- * `startMinutes`/`endMinutes` em 0..1439, passo 30.
+ * `startMinutes`/`endMinutes` em 0..1439, passo 15.
  */
 object Schedule {
 

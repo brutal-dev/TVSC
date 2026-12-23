@@ -3,8 +3,18 @@
 
     <!-- única permissão de UI necessária (RNF-05) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- alarme exato para RF-04/RF-05 (RNF-06); em API 31+ concedido pelo usuário -->
+    <!-- alarme exato para RF-04/RF-05 (RNF-06); em API 31+ concedido pelo usuário.
+         D-21 (bug do usuário: agendamento em background não disparava): em API 33+ o
+         SCHEDULE_EXACT_ALARM NÃO é pré-concedido em fresh installs de apps que miram
+         API 33+ (o app mira 35) e o Android TV não tem a tela "Alarms & reminders"
+         para conceder manualmente — canScheduleExactAlarms() ficava false e todos os
+         alarmes degradavam para inexactos (setWindow), adiados por Doze/standby/OEM
+         até o app ser aberto. USE_EXACT_ALARM é auto-concedido e não revogável (a
+         janela noturna é ação crítica de tempo definida pelo usuário — caso de uso
+         legítimo de alarme exato; app distribuído fora do Play, via LocalSend).
+         Em API 28-32 a permissão é desconhecida e ignorada pelo sistema. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Android TV: toque não é obrigatório; leanback disponível (lint TV) -->
@@ -39,6 +49,20 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <!-- D-22 (ADR-002): rearma a cadeia quando a permissão de alarme exato é
+             CONCEDIDA ("Alarms & reminders"; API 31-32, revogável). O broadcast de
+             sistema é enviado como foreground broadcast (entregue até em segundo
+             plano; não é enviado na revogação — nesse caso o sistema apaga os
+             alarmes exatos, restaurados via boot/settings/abertura do app).
+             exported=true garante a entrega — efeito de forja benigno
+             (reschedule idempotente), mesma classe do S-01 (boot). -->
+        <receiver
+            android:name=".schedule.ExactAlarmPermissionReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
     </application>

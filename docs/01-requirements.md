@@ -49,8 +49,8 @@ The user can configure a start time and an end time, each with + and − buttons
 
 **Acceptance criteria:**
 - Given the scheduling form is open, When the user uses the +/− buttons to set start 22:00 and end 07:00 and taps Save, Then the configuration is recorded and displayed in saved state.
-- Given the user taps + on the start time, Then the value advances by 30 minutes, with the value capped at 24h.
-- Given the user taps − on the end time, Then the value goes back 30 minutes, without passing 00:00.
+- Given the user taps + on the start time, Then the value advances by 15 minutes, with the value capped at 24h.
+- Given the user taps − on the end time, Then the value goes back 15 minutes, without passing 00:00.
 
 ### RF-04 — Automatic application within the window — Required
 Upon entering the scheduled window, the app automatically applies the brightness and night mode configured for it.
@@ -126,4 +126,4 @@ The app **does not collect, store, or transmit personal data**. There is no regi
 ## Open questions
 - None. Confirmed at the approval of Stage 1:
   - RN-04: manual adjustment during the window lasts until the next scheduling activation.
-  - Increment of the +/− buttons on the times: **30 minutes** (corrected by the user after the initial approval; RF-03 reflects this value).
+  - Increment of the +/− buttons on the times: **15 minutes** (changed from 30 by the user request in round 11; RF-03 reflects this value).

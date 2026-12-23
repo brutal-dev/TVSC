@@ -1,7 +1,7 @@
 # 03 — Architecture: TV Screen Control
 
 > Stage 3. Inputs: `docs/01-requirements.md` (approved) and `docs/02-ux-ui.md` (approved).
-> Platform facts verified in the official documentation (Context7, 2026-12-16): `TYPE_APPLICATION_OVERLAY` (API 26+), `SCHEDULE_EXACT_ALARM` (API 31+, granted by the user), `AppCompatDelegate.setApplicationLocales` (appcompat 1.6+), Compose `KeyEvent`/`onPreviewKeyEvent` for D-pad, Preferences DataStore.
+> Platform facts verified in the official documentation (Context7, 2026-12-16): `TYPE_APPLICATION_OVERLAY` (API 26+), `SCHEDULE_EXACT_ALARM` (API 31+; **not pre-granted on fresh installs of apps targeting API 33+** — official alarms doc, verified 2026-12-22 during D-21; `USE_EXACT_ALARM`, API 33+, is auto-granted and not revocable), `AppCompatDelegate.setApplicationLocales` (appcompat 1.6+), Compose `KeyEvent`/`onPreviewKeyEvent` for D-pad, Preferences DataStore.
 > **Versions pinned and validated by a real build (Stage 4):** Gradle **9.5** (wrapper; AGP 8.x is incompatible with Gradle ≥9.6 per official docs), AGP **8.13.0**, Kotlin **2.2.0** (compatible with Gradle ≥8.14), Compose UI/Material3 **1.7.0/1.3.0**, DataStore **1.1.1**, `compileSdk 35`, `minSdk 28`, `targetSdk 35`, JVM target 21 (JDK 25 on the machine).
 
 ## 1. Proposed stack (with rationale and alternative)
@@ -71,14 +71,14 @@ Assets: `Settings` (integrity), overlay permission (abuse by third parties is ou
 
 | Threat | Relevance | Mitigation |
 |---|---|---|
-| Spoofing | Low | No IPC/network; components `exported=false` (except launcher + alarm/boot receivers) |
+| Spoofing | Low | No IPC/network; components `exported=false` (except launcher + boot + exact-alarm-permission receivers — the latter receive system broadcasts; forgery benign: idempotent reschedule) |
 | Tampering | Low | Settings in the app's private DataStore; no network backup |
 | Repudiation | N/A | No transactions/accounts |
 | Info disclosure | Low | No personal data; no telemetry; overlay does not capture input |
 | DoS | Low | Alarms limited to 2 per window; idempotent rescheduling; overlay only draws when active (RNF-07) |
-| Elevation of privilege | Medium | Overlay and exact alarm are permissions granted by the user; app guides granting (banner/dialog) and degrades with a non-exact fallback when not granted |
+| Elevation of privilege | Medium | Overlay is a user-granted permission (app guides granting via banner/dialog); exact alarms: `USE_EXACT_ALARM` auto-granted on API 33+ (D-21 — user-specified, time-critical window); non-exact fallback remains when `canScheduleExactAlarms==false` |
 
-Permissions in the manifest: `SYSTEM_ALERT_WINDOW`; `SCHEDULE_EXACT_ALARM` (31+, checked; fallback `canScheduleExactAlarms==false` → inexact alarm + rescheduling in the foreground, documented as RNF-06 degradation until granted).
+Permissions in the manifest: `SYSTEM_ALERT_WINDOW`; `SCHEDULE_EXACT_ALARM` (31+, checked; fallback `canScheduleExactAlarms==false` → inexact alarm + rescheduling in the foreground, documented as RNF-06 degradation until granted); `USE_EXACT_ALARM` (33+, auto-granted, not revocable — **D-21**: fresh installs targeting API 33+ do not get `SCHEDULE_EXACT_ALARM` pre-granted and Android TV has no "Alarms & reminders" screen to grant it manually, so without `USE_EXACT_ALARM` every alarm degraded to inexact and background scheduling only fired when the app was opened).
 
 ## 6. RNF → decision
 

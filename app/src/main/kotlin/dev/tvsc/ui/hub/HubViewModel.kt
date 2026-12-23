@@ -36,6 +36,8 @@ sealed class HubEvent {
 data class HubUiState(
     val settings: Settings = Settings(),
     val overlayGranted: Boolean = false,
+    /** D-23: alarme exato disponível? false = modo degradado (ADR-002) — UI avisa. */
+    val exactAlarmsGranted: Boolean = true,
     val windowActive: Boolean = false,
     val applied: Effects = Effects(0, false, 0),
     val loading: Boolean = true,
@@ -67,6 +69,10 @@ class HubViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (initial) repo.load()
             val s = repo.settings.value.clamped()
+            // D-24: auto-heal — ao abrir o app, rearma a cadeia a partir das settings
+            // persistidas (uma cadeia quebrada só se restaurava em mudança de
+            // settings/boot; o receiver já rearma a cada transição).
+            if (initial) ScheduleController.reschedule(getApplication(), s)
             val now = ScheduleController.nowMinutes()
             val inWindow = s.scheduleEnabled && Schedule.isInWindow(s.startMinutes, s.endMinutes, now)
             val manual = Effects(s.brightness, s.nightEnabled, s.nightIntensity)
@@ -76,6 +82,7 @@ class HubViewModel(app: Application) : AndroidViewModel(app) {
                 it.copy(
                     settings = s,
                     overlayGranted = android.provider.Settings.canDrawOverlays(getApplication()),
+                    exactAlarmsGranted = ScheduleController.canScheduleExactAlarms(getApplication()),
                     windowActive = inWindow,
                     applied = applied,
                     loading = false,

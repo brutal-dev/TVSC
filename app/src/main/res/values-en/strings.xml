@@ -17,6 +17,7 @@
     <string name="win_bright">Brightness in window</string>
     <string name="warn_slider_sched">Sliders adjustable when schedule is enabled</string>
     <string name="warn_slider_night">Filter adjustable when night mode is enabled</string>
+    <string name="warn_degraded_sched">No exact-alarm permission: scheduling may be delayed</string>
     <string name="save">Save</string>
     <string name="banner_title">Overlay permission required</string>
     <string name="banner_body">The app needs the overlay permission to apply the effects.</string>

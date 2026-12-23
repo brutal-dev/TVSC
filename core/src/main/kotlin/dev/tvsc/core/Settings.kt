@@ -15,7 +15,7 @@ data class Settings(
     val windowBrightness: Int = 30,
     val locale: String = "pt-BR",
 ) {
-    /** Aplica RN-03 (clamp 0–100) e limites de horário (RF-03: 0..1439, passo 30). */
+    /** Aplica RN-03 (clamp 0–100) e limites de horário (RF-03: 0..1439, passo 15). */
     fun clamped(): Settings = copy(
         brightness = clampPercent(brightness),
         nightIntensity = clampPercent(nightIntensity),
@@ -29,11 +29,14 @@ data class Settings(
 
 fun clampPercent(value: Int): Int = value.coerceIn(0, 100)
 
-/** RF-03: + limitado a 24h (1440 ≡ 0:00); − sem ultrapassar 00:00. Passo de 30 min. */
+/** RF-03: + limitado a 24h (1440 ≡ 0:00); − sem ultrapassar 00:00. Passo de 15 min. */
 fun clampMinutes(value: Int): Int = value.coerceIn(0, 1439)
 
-/** Incremento +/− de 30 minutos com clamp (RF-03): + limitado a 24h (≡ 0:00); − limitado a 00:00. */
-fun stepTime(current: Int, deltaMinutes: Int = 30): Int {
+/** Passo dos steppers de horário (minutos) — fonte única para [stepTime] e a UI (`StepRow`). Round 11 (pedido do usuário): 30 → 15. */
+const val STEP_MINUTES = 15
+
+/** Incremento +/− de [STEP_MINUTES] minutos com clamp (RF-03): + limitado a 24h (≡ 0:00); − limitado a 00:00. */
+fun stepTime(current: Int, deltaMinutes: Int = STEP_MINUTES): Int {
     val next = current + deltaMinutes
     return when {
         next >= 1440 -> next % 1440

@@ -37,7 +37,7 @@
 | Input | Malice tested | Result |
 |---|---|---|
 | Percentages (slider/settings) | −50, 250, 999 | Clamp 0–100 (`SettingsTest`, `EffectsAlphaTest`, `HubViewModelTest`) — no NaN/overflow |
-| Time minutes | −30 at 00:00, +30 at 23:30, 2000 | Limits 00:00/24:00 (`SettingsTest.stepTime`, `clampMinutes`) |
+| Time minutes | −15 at 00:00, +15 at 23:45, 2000 | Limits 00:00/24:00 (`SettingsTest.stepTime`, `clampMinutes`) |
 | Locale | "fr", "en-US" | Normalized to pt-BR/en (`SettingsTest.locale`) |
 | Intent extras in receivers | manual broadcast with extras | Receivers do **not read** extras (`AlarmReceiver`, `BootReceiver`); they recompute from `Settings` + system clock |
 | Access to another user's data | — | N/A: no ContentProvider, no IPC, no network; DataStore is private per UID |

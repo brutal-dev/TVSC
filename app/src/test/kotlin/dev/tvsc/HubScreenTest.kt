@@ -38,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 import kotlin.test.assertTrue
 
@@ -418,5 +419,38 @@ class HubScreenTest {
         }
         compose.onRoot().fetchSemanticsNode().let { dump(it, 0) }
         File("build/reports/screen-dump.txt").writeText(sb.toString())
+    }
+
+    /**
+     * D-23 (ADR-002 — "communicated in the UI"): com o agendamento ligado e sem a
+     * permissão de alarme exato, a faixa de agendamento avisa que o modo degradado
+     * pode atrasar. Normaliza o estado no fim (DataStore/shadow são compartilhados
+     * entre os testes da classe).
+     */
+    @Test
+    fun `aviso de alarme inexato aparece com agendamento ligado sem permissao exata (D-23)`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        assertTrue(await { !vm.state.value.loading })
+        if (!vm.state.value.settings.scheduleEnabled) {
+            vm.toggleSchedule()
+            assertTrue(await { vm.state.value.settings.scheduleEnabled })
+        }
+        val degraded = "Sem permissão de alarme exato: o agendamento pode atrasar"
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        vm.recheck()
+        assertTrue(await { !vm.state.value.exactAlarmsGranted })
+        compose.setContent { HubScreen(vm) }
+        compose.waitForIdle()
+        assertTrue(nodeExists(degraded), "aviso do modo degradado deveria aparecer (D-23)")
+
+        // Restaura para não vazar para os outros testes da classe.
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        vm.recheck()
+        assertTrue(await { vm.state.value.exactAlarmsGranted })
+        assertTrue(await { !nodeExists(degraded) }, "aviso deve sumir com a permissão concedida")
+        if (vm.state.value.settings.scheduleEnabled) {
+            vm.toggleSchedule()
+            assertTrue(await { !vm.state.value.settings.scheduleEnabled })
+        }
     }
 }

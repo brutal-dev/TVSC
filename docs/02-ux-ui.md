@@ -16,7 +16,7 @@ Single-screen hub, no navigation depth:
 - **Three stacked horizontal strips** (D-14, revision 2026-12-17 — before: three vertical columns; the user asked for easier D-pad navigation): each menu is a full-width strip with the title above the controls; ↑/↓ switch strips/rows, ←/→ traverse the row.
   1. **Screen** — brightness slider (dimming) with value in % and usage hint (single row).
   2. **Night comfort** — night mode toggle + intensity slider (single row).
-  3. **Scheduling** — two rows: row 1 = enable toggle + start/end steppers (+/− 30 min) + Save button (primary, on the right); row 2 = window intensity sliders (at 960dp width the 6 controls do not fit in a single row).
+  3. **Scheduling** — two rows: row 1 = enable toggle + start/end steppers (+/− 15 min) + Save button (primary, on the right); row 2 = window intensity sliders (at 960dp width the 6 controls do not fit in a single row).
 - **Vertical safety net:** the hub scrolls vertically when the content exceeds the viewport (e.g., permission banner visible at 540dp height); focus scrolls to the item. On TVs without the banner the content fits entirely.
 - **Footer:** D-pad navigation hint.
 
@@ -34,7 +34,7 @@ Application of the principles:
 |---|---|---|
 | Brightness adjustment | RF-01, RF-08 | Screen zone → slider (←/→) |
 | Night mode | RF-02, RF-08 | Night comfort zone → toggle + slider (slider disabled with toggle off) |
-| Scheduling | RF-03, RF-04, RF-05 | Scheduling zone → toggle, steppers +/− (30 min), window sliders, Save |
+| Scheduling | RF-03, RF-04, RF-05 | Scheduling zone → toggle, steppers +/− (15 min), window sliders, Save |
 | Overlay permission | RF-01/RF-02 (prerequisite) | Banner below the topbar → "Open settings" (dialog) / "Check again" |
 | Language | RF-07 | PT | EN segment in the topbar, applied immediately |
 | Launcher | RF-09 | App opens directly in the Hub |

@@ -5,11 +5,11 @@
 <h1 align="center">TV Screen Control (TVSC)</h1>
 
 <p align="center">
-  <a href="https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-FFC24B?style=flat-square" alt="Release v1.0.0"></a>
+  <a href="https://github.com/brutal-dev/TVSC/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/release-v1.1.0-FFC24B?style=flat-square" alt="Release v1.1.0"></a>
   <img src="https://img.shields.io/badge/Android%20TV-API%2028%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android TV API 28+">
   <img src="https://img.shields.io/badge/Kotlin-2.2.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.2.0">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square" alt="Jetpack Compose">
-  <img src="https://img.shields.io/badge/tests-52%20passing-brightgreen?style=flat-square" alt="52 tests passing">
+  <img src="https://img.shields.io/badge/tests-59%20passing-brightgreen?style=flat-square" alt="59 tests passing">
   <img src="https://img.shields.io/badge/WCAG-2.2%20AA-1F6FEB?style=flat-square" alt="WCAG 2.2 AA">
   <img src="https://img.shields.io/badge/i18n-pt--BR%20%2B%20EN-4DA3FF?style=flat-square" alt="pt-BR + English">
   <img src="https://img.shields.io/badge/privacy-no%20internet%20or%20telemetry-lightgrey?style=flat-square" alt="No internet, no telemetry">
@@ -24,9 +24,9 @@ Android TV **9+ (API 28+)** app that adjusts on-screen visual comfort through a 
   <img src="docs/screenshots/etapa-5/hub-en.png" width="460" alt="Hub screen (English)">
 </p>
 
-## Release 1.0.0
+## Release 1.1.0
 
-- Sideload APK: `TVSC-1.0.0-debug.apk` attached to the [v1.0.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0). **Debug** build (personal sideload/test); formal release signing is a future distribution step (see `docs/07-security.md` §6, S-02/S-03).
+- Sideload APK: `TVSC-1.1.0-debug.apk` attached to the [v1.1.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.1.0). **Debug** build (personal sideload/test); formal release signing is a future distribution step (see `docs/07-security.md` §6, S-02/S-03).
 - The only permission required is **overlay** (the app guides the grant flow via banner + dialog).
 
 ### Install on the TV via LocalSend (recommended)
@@ -35,12 +35,12 @@ Android TV **9+ (API 28+)** app that adjusts on-screen visual comfort through a 
 
 1. Install **LocalSend** on the TV and on the computer (or phone). On Android TV, if the app does not appear in the device store, sideload the LocalSend APK (official site: localsend.org).
 2. Make sure the TV and the computer are on the **same network** (LocalSend discovers devices on the local network).
-3. On the computer, download `TVSC-1.0.0-debug.apk` from the [v1.0.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.0.0).
+3. On the computer, download `TVSC-1.1.0-debug.apk` from the [v1.1.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.1.0).
 4. In LocalSend on the computer, select the file and send it to the TV (the TV appears in the device list).
 5. On the TV, **accept the received file** in LocalSend and complete the installation (allow installing from external sources if the device warns).
 6. Open **TV Screen Control** and grant the overlay permission through the banner the app shows.
 
-Alternative sideload methods: `adb install -r TVSC-1.0.0-debug.apk` (USB/ADB over network) or a file on a pendrive/network share, depending on the device.
+Alternative sideload methods: `adb install -r TVSC-1.1.0-debug.apk` (USB/ADB over network) or a file on a pendrive/network share, depending on the device.
 
 ## What the app does (and does not do) to the screen
 
@@ -50,7 +50,7 @@ The app **does not harm the TV screen**: the layer is translucent and uniform ac
 
 - **Screen:** dimming slider 0–100% (overlay), adjusted via D-pad.
 - **Night comfort:** toggle + filter intensity slider; adjustment gated by click (OK) on the slider.
-- **Scheduling:** start/end with ±30 min steppers, Save, and dedicated window sliders (Window night intensity / Window brightness), also click-gated; ↓/↑ navigation between the window-row sliders (symmetric ↑ and positional ↓, D-19/D-20).
+- **Scheduling:** start/end with ±15 min steppers, Save, and dedicated window sliders (Window night intensity / Window brightness), also click-gated; ↓/↑ navigation between the window-row sliders (symmetric ↑ and positional ↓, D-19/D-20).
 - **Status chip:** Active/Inactive reflects the applied effect (5% threshold).
 - **User feedback (RF-10):** haptic + sound on activation and toasts for results/events, including language-change confirmation in the destination language.
 - **Persistence (RF-06):** settings kept between sessions; leaving/returning never changes values nor stacks the overlay.
@@ -77,7 +77,7 @@ Requires JDK 21 + Android SDK. Full gate:
 gradlew.bat :app:testDebugUnitTest :core:test :app:assembleDebug :app:lintDebug
 ```
 
-52 unit tests (Robolectric/compose-test), 0 failures at release 1.0.0 (post-SDLC rounds D-07…D-20 included).
+59 unit tests (Robolectric/compose-test), 0 failures (post-SDLC rounds D-07…D-25; the 1.0.0 release shipped with 52).
 
 ## License
 

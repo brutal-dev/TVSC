@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.tvsc.R
+import dev.tvsc.core.STEP_MINUTES
 import dev.tvsc.ui.components.ClockIcon
 import dev.tvsc.ui.components.LangSegment
 import dev.tvsc.ui.components.LockIcon
@@ -364,8 +365,14 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                 }
                 Strip(
                     stringResource(R.string.zone_sched), "faixa-agendamento", { ClockIcon() },
-                    warning = if (state.settings.scheduleEnabled) null
-                    else stringResource(R.string.warn_slider_sched),
+                    // D-23 (ADR-002): modo degradado visível — sem permissão de
+                    // alarme exato o agendamento pode atrasar (inexacto).
+                    warning = when {
+                        state.settings.scheduleEnabled && !state.exactAlarmsGranted ->
+                            stringResource(R.string.warn_degraded_sched)
+                        !state.settings.scheduleEnabled -> stringResource(R.string.warn_slider_sched)
+                        else -> null
+                    },
                 ) {
                     Row(
                         Modifier.fillMaxWidth().then(rowFocusModifier(2)),
@@ -518,7 +525,7 @@ private fun StepRow(label: String, minutes: Int, controlModifier: Modifier = Mod
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = Tv.textPrimary, fontSize = Tv.bodySp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.width(4.dp))
-        StepButton(StepKind.MINUS, onStep = { onStep(-30) }, modifier = controlModifier)
+        StepButton(StepKind.MINUS, onStep = { onStep(-STEP_MINUTES) }, modifier = controlModifier)
         Spacer(Modifier.width(4.dp))
         // D-13r8: caixa do tempo envolve o conteúdo (antes 80dp fixos deixavam
         // um vazio visível entre os botões +/− da hora — feedback do usuário).
@@ -531,7 +538,7 @@ private fun StepRow(label: String, minutes: Int, controlModifier: Modifier = Mod
             )
         }
         Spacer(Modifier.width(4.dp))
-        StepButton(StepKind.PLUS, onStep = { onStep(30) }, modifier = controlModifier)
+        StepButton(StepKind.PLUS, onStep = { onStep(STEP_MINUTES) }, modifier = controlModifier)
     }
 }
 

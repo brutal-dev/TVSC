@@ -1,7 +1,11 @@
 package dev.tvsc
 
+import android.app.AlarmManager
 import android.app.Application
+import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import dev.tvsc.core.Settings
+import dev.tvsc.schedule.ScheduleController
 import dev.tvsc.settings.SettingsRepository
 import dev.tvsc.ui.hub.HubEvent
 import dev.tvsc.ui.hub.HubUiState
@@ -14,10 +18,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
 import android.os.Looper
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -62,13 +70,13 @@ class HubViewModelTest {
     }
 
     @Test
-    fun `stepStart recua 30 minutos (RF-03)`() {
+    fun `stepStart recua 15 minutos (RF-03, round 11)`() {
         val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
         assertTrue(await { !vm.state.value.loading })
         val before = vm.state.value.settings.startMinutes
-        vm.stepStart(-30)
-        assertTrue(await { vm.state.value.settings.startMinutes == before - 30 })
-        assertEquals(before - 30, vm.state.value.settings.startMinutes)
+        vm.stepStart(-15)
+        assertTrue(await { vm.state.value.settings.startMinutes == before - 15 })
+        assertEquals(before - 15, vm.state.value.settings.startMinutes)
     }
 
     @Test
@@ -133,12 +141,12 @@ class HubViewModelTest {
     }
 
     @Test
-    fun `stepEnd recua 30 minutos sem passar da meia-noite (RF-03)`() {
+    fun `stepEnd recua 15 minutos sem passar da meia-noite (RF-03, round 11)`() {
         val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
         assertTrue(await { !vm.state.value.loading })
         val before = vm.state.value.settings.endMinutes
-        vm.stepEnd(-30)
-        assertTrue(await { vm.state.value.settings.endMinutes == before - 30 })
+        vm.stepEnd(-15)
+        assertTrue(await { vm.state.value.settings.endMinutes == before - 15 })
     }
 
     @Test
@@ -183,5 +191,45 @@ class HubViewModelTest {
         val median = latencies.sorted()[latencies.size / 2]
         println("LATENCIA interacoes ms: $latencies (mediana $median)")
         assertTrue(median < 200, "latência mediana $median ms acima de 200 ms (RNF-01)")
+    }
+
+    @Test
+    fun `refresh inicial rearma a cadeia de alarmes (D-24)`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val now = ScheduleController.nowMinutes()
+        runBlocking {
+            SettingsRepository(app).save(
+                Settings(
+                    scheduleEnabled = true,
+                    startMinutes = (now + 120) % 1440,
+                    endMinutes = (now + 240) % 1440,
+                ),
+            )
+        }
+        // Quebra a cadeia (cancela os alarmes) para simular a cadeia perdida.
+        ScheduleController.reschedule(app, Settings(scheduleEnabled = false))
+        val shadow = shadowOf(app.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
+        assertNull(shadow.nextScheduledAlarm, "pre-condição: cadeia cancelada")
+
+        // "Abrir o app": novo VM → init → refresh(initial=true) → reschedule.
+        val vm = HubViewModel(app)
+        assertTrue(await { !vm.state.value.loading })
+        assertNotNull(
+            shadow.nextScheduledAlarm,
+            "abertura do app deve rearmar a cadeia persistida (D-24)",
+        )
+    }
+
+    @Test
+    fun `exactAlarmsGranted reflete a permissao de alarme exato (D-23)`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        val vm = HubViewModel(app)
+        assertTrue(await { !vm.state.value.loading })
+        assertFalse(vm.state.value.exactAlarmsGranted, "sem permissão: modo degradado (D-23)")
+
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        vm.recheck()
+        assertTrue(await { vm.state.value.exactAlarmsGranted }, "recheck reavalia a permissão (D-23)")
     }
 }
