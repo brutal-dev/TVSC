@@ -658,7 +658,9 @@ internal fun AboutDialogCard(onClose: () -> Unit) {
         // usuário). Aplica o padrão do projeto para botão de ação explícito:
         // largura fixa (160dp, como os botões do banner) centralizada no cartão.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            SecondaryButton(
+            // D-31: o botão de ação do dialog usa a classe primary (mesmo
+            // efeito do Salvar) — decisão do usuário (2026-12-28).
+            PrimaryButton(
                 text = stringResource(R.string.about_close),
                 onClick = onClose,
                 modifier = Modifier.width(160.dp),
