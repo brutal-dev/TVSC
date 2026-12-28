@@ -5,7 +5,7 @@
 <h1 align="center">TV Screen Control (TVSC)</h1>
 
 <p align="center">
-  <a href="https://github.com/brutal-dev/TVSC/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/release-v1.2.0-FFC24B?style=flat-square" alt="Release v1.2.0"></a>
+  <a href="https://github.com/brutal-dev/TVSC/releases/tag/v1.2.4"><img src="https://img.shields.io/badge/release-v1.2.4-FFC24B?style=flat-square" alt="Release v1.2.4"></a>
   <img src="https://img.shields.io/badge/Android%20TV-API%2028%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android TV API 28+">
   <img src="https://img.shields.io/badge/Kotlin-2.2.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.2.0">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square" alt="Jetpack Compose">
@@ -24,10 +24,10 @@ Android TV **9+ (API 28+)** app that adjusts on-screen visual comfort through a 
   <img src="docs/screenshots/etapa-5/hub-en.png" width="460" alt="Hub screen (English)">
 </p>
 
-## Release 1.2.0
+## Release 1.2.4
 
-- Sideload APK: `TVSC-1.2.0-debug.apk` attached to the [v1.2.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.2.0). **Debug** build (personal sideload/test); formal release signing is a future distribution step (see `docs/07-security.md` §6, S-02/S-03).
-- New in 1.2.0: **About dialog** — the info icon in the topbar shows the development credits and the APK version.
+- Sideload APK: `TVSC-1.2.4-debug.apk` attached to the [v1.2.4 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.2.4). **Debug** build (personal sideload/test); formal release signing is a future distribution step (see `docs/07-security.md` §6, S-02/S-03).
+- New in 1.2.0: **About dialog** — the info icon in the topbar shows the development credits and the APK version. 1.2.1: topbar icon spacing (D-27) + focus-cue suppression while the dialog is open (D-28). 1.2.2/1.2.3: dialog close button follows the project action metric — fixed 160 dp, centered in the card (D-29). 1.2.4: unified focus semantics between button classes (D-30).
 - The only permission required is **overlay** (the app guides the grant flow via banner + dialog).
 
 ### Install on the TV via LocalSend (recommended)
@@ -36,12 +36,12 @@ Android TV **9+ (API 28+)** app that adjusts on-screen visual comfort through a 
 
 1. Install **LocalSend** on the TV and on the computer (or phone). On Android TV, if the app does not appear in the device store, sideload the LocalSend APK (official site: localsend.org).
 2. Make sure the TV and the computer are on the **same network** (LocalSend discovers devices on the local network).
-3. On the computer, download `TVSC-1.2.0-debug.apk` from the [v1.2.0 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.2.0).
+3. On the computer, download `TVSC-1.2.4-debug.apk` from the [v1.2.4 release](https://github.com/brutal-dev/TVSC/releases/tag/v1.2.4).
 4. In LocalSend on the computer, select the file and send it to the TV (the TV appears in the device list).
 5. On the TV, **accept the received file** in LocalSend and complete the installation (allow installing from external sources if the device warns).
 6. Open **TV Screen Control** and grant the overlay permission through the banner the app shows.
 
-Alternative sideload methods: `adb install -r TVSC-1.2.0-debug.apk` (USB/ADB over network) or a file on a pendrive/network share, depending on the device.
+Alternative sideload methods: `adb install -r TVSC-1.2.4-debug.apk` (USB/ADB over network) or a file on a pendrive/network share, depending on the device.
 
 ## What the app does (and does not do) to the screen
 
