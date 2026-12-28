@@ -657,7 +657,7 @@ internal fun AboutDialogCard(onClose: () -> Unit) {
         // cartão e o anel de foco (D-13) colapsa nas laterais (feedback do
         // usuário). Aplica o padrão do projeto para botão de ação explícito:
         // largura fixa (160dp, como os botões do banner) centralizada no cartão.
-        Row(horizontalArrangement = Arrangement.Center) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             SecondaryButton(
                 text = stringResource(R.string.about_close),
                 onClick = onClose,
