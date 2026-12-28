@@ -288,6 +288,7 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                     contentDescription = stringResource(R.string.about),
                     onClick = { feedback(); showAboutDialog = true },
                     modifier = Modifier.testTag("btn-sobre"),
+                    showFocusCue = !showAboutDialog,
                 ) { InfoIcon() }
             }
 

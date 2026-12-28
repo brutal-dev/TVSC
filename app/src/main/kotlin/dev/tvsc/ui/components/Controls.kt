@@ -556,17 +556,22 @@ fun IconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showFocusCue: Boolean = true,
     icon: @Composable () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     var pressed by remember { mutableStateOf(false) }
-    val scale = focusScale(focused)
+    // D-28: o cue é suprimido com um dialog aberto — o foco migra para a
+    // janela do dialog, mas o visual de foco do ícone persistia na tela real
+    // (observação do usuário na verificação do 1.2.1).
+    val cue = focused && showFocusCue
+    val scale = focusScale(cue)
     Box(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .size(Tv.stepSize)
             .clip(RoundedCornerShape(Tv.radiusControl))
-            .then(focusPanelModifier(focused, RoundedCornerShape(Tv.radiusControl)))
+            .then(focusPanelModifier(cue, RoundedCornerShape(Tv.radiusControl)))
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .semantics { this.contentDescription = contentDescription }
