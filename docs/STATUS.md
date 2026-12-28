@@ -214,6 +214,15 @@ User reports on the device builds and their fixes, each verified on the user's T
 - **Releases + device:** v1.2.1, v1.2.2, v1.2.3, v1.2.4 published (tags + APK assets); each installed on the user's box via `adb install -r` (alarm chain intact after the last install: entry 20:00 + exit 05:00 `RTC_WAKEUP`). Device settings verified at the user's originals (pt-BR, brightness 0%, night off, schedule 20:00–05:00) between sessions.
 - **Docs screens refreshed:** `docs/screenshots/etapa-5/` — `hub-pt.png`, `hub-en.png`, `hub-agendamento-ativo.png` regenerated from the current gate run (topbar with the info icon, D-27 spacing); `dialog-sobre.png` added (device shot of the About dialog).
 
+## Post-release round 15 (2026-12-28): D-30 reverted + dialog action = primary class (D-31) + release 1.2.5
+
+User feedback on 1.2.4: *"o efeito do botão salvar anterior estava melhor"* — keep the pre-unification focused-primary effect and apply it to the dialog close button.
+
+- **D-30 reverted:** `PrimaryButton` returns to the D-13 focus treatment (accent background + navy `accentContrast` 4 dp ring + scale; text `accentContrast`).
+- **D-31:** the About dialog's single action (`Fechar`) moves to the **primary class** — same effect as Save; the 160 dp centered metric (D-29) is kept. Verified on device (release 1.2.5): focused close button = accent fill + navy ring.
+- **Release 1.2.5:** versionName 1.2.5 / versionCode 8 (`aapt`-verified); gate 61/61 + lint + assemble; GitHub release `v1.2.5` + `TVSC-1.2.5-debug.apk` + tag; installed on the user's box via `adb install -r`.
+- **Docs screen:** `dialog-sobre.png` re-captured from the device (close button in the primary class).
+
 ## Open items
 - [x] **Retest on the TV** by the user (2026-12-17): approved — "everything working as expected" (positional/symmetric D-pad ↑/↓ navigation, toasts, language, overlay).
 - [x] **Release 1.0.0 on GitHub** (2026-12-17): public repo `brutal-dev/TVSC`, push of `main` (5 commits) and release `v1.0.0` with `TVSC-1.0.0-debug.apk` + installation instructions via LocalSend in the README and the release notes.
@@ -228,6 +237,7 @@ User reports on the device builds and their fixes, each verified on the user's T
 - [ ] Optional (not created): local release checklist — offer on demand.
 
 ## Next step
+- **Round 15 closed (2026-12-28):** D-30 reverted + dialog action = primary class (D-31); release 1.2.5 published + installed + verified on device; committed, pushed `main`.
 - **Round 14 closed (2026-12-28):** D-27..D-30 fixed (topbar icon spacing, focus-cue suppression, dialog close-button metric, unified focus semantics) and released as 1.2.1–1.2.4; installed on the user's box and verified on-device; docs screens refreshed; committed, pushed `main`.
 - **Round 13 closed (2026-12-28):** "About" dialog with development credits + APK version implemented (info icon in topbar, D-26; red→green; gate 61/61 + lint + assemble); D-27 topbar icon spacing fixed (user report); version 1.2.0 released (`v1.2.0` + `TVSC-1.2.0-debug.apk`) and installed on the user's box (alarm chain intact); committed, pushed `main`.
 - **Round 12 closed (2026-12-28):** user report diagnosed on-device — the overlay is force-hidden while the system Settings window is focused via AOSP's `SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS` policy (anti-overlay-jacking); no app-side workaround, no code change; documented in `docs/07-security.md` §9; device state restored after diagnosis.
