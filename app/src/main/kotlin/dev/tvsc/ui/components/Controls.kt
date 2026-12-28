@@ -371,13 +371,20 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
                 when {
                     !enabled -> Tv.track
                     pressed -> Tv.pressedDark
+                    // D-30 (decisão do usuário): semântica de foco unificada
+                    // entre as classes — o focused primary usa o mesmo painel
+                    // Tv.focus do secondary (anel accent 4dp + scale). O anel
+                    // navy anterior só contrastava sobre accent; um único
+                    // anel não satisface ≥3:1 nos dois fundos, então o fundo
+                    // escuro do painel passa a ser comum aos dois.
+                    focused -> Tv.focus
                     else -> Tv.accent
                 },
             )
             .then(
-                // D-13: anel navy (accentContrast) — accent sobre fundo accent seria invisível
+                // D-30: anel accent 4dp — mesmo efeito do SecondaryButton.
                 if (focused && enabled) {
-                    Modifier.border(4.dp, Tv.accentContrast.copy(alpha = 0.8f * pulse), RoundedCornerShape(Tv.radiusControl))
+                    Modifier.border(4.dp, Tv.accent.copy(alpha = 0.6f * pulse), RoundedCornerShape(Tv.radiusControl))
                 } else {
                     Modifier
                 },
@@ -396,7 +403,12 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
     ) {
         Text(
             text,
-            color = if (enabled) Tv.accentContrast else Tv.textDisabled,
+            color = when {
+                !enabled -> Tv.textDisabled
+                pressed -> Tv.accentContrast
+                focused -> Tv.textPrimary
+                else -> Tv.accentContrast
+            },
             fontSize = Tv.bodySp, fontWeight = FontWeight.Medium,
         )
     }
