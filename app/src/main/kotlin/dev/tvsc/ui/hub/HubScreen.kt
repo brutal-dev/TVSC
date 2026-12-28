@@ -278,7 +278,12 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                     onSelect = { feedback(); vm.setLocale(if (it == "en") "en" else "pt-BR") },
                     firstOptionModifier = anchorModifier(-2),
                 )
-                Spacer(Modifier.width(16.dp))
+                // D-27: o caixa do IconButton é Tv.stepSize (32dp) e o glifo do
+                // ícone tem 14dp — a margem interna (9dp de cada lado) somava ao
+                // spacer e o gap visual do ícone saía maior que o dos demais
+                // elementos da topbar (16dp). O spacer compensa a margem para o
+                // ritmo visual ficar uniforme.
+                Spacer(Modifier.width(16.dp - (Tv.stepSize - 14.dp) / 2))
                 IconButton(
                     contentDescription = stringResource(R.string.about),
                     onClick = { feedback(); showAboutDialog = true },
