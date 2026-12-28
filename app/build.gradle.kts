@@ -17,8 +17,8 @@ android {
         applicationId = "dev.tvsc"
         minSdk = 28 // Android TV 9 (RNF-03)
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.2.3"
+        versionCode = 7
+        versionName = "1.2.4"
     }
 
     buildFeatures {
