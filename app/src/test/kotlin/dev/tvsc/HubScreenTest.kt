@@ -464,7 +464,7 @@ class HubScreenTest {
         }
         compose.onNodeWithText("Sobre o TV Screen Control").assertIsDisplayed()
         compose.onNodeWithText("Desenvolvido por @brutal-dev.").assertIsDisplayed()
-        compose.onNodeWithText("Versão 1.1.0").assertIsDisplayed()
+        compose.onNodeWithText("Versão ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
         compose.onNodeWithText("Fechar").assertIsDisplayed()
         capture(view, "dialog-sobre.png")
     }
@@ -503,6 +503,6 @@ class HubScreenTest {
         )
         compose.waitForIdle()
         compose.onNodeWithText("Desenvolvido por @brutal-dev.").assertIsDisplayed()
-        compose.onNodeWithText("Versão 1.1.0").assertIsDisplayed()
+        compose.onNodeWithText("Versão ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
     }
 }
