@@ -652,11 +652,16 @@ internal fun AboutDialogCard(onClose: () -> Unit) {
             color = Tv.textSecondary, fontSize = Tv.smallSp,
         )
         Spacer(Modifier.height(Tv.gapInner))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // D-29: ação única do dialog — o weight(1f) da linha do
+        // PermissionDialog estica o botão até as bordas do padding interno do
+        // cartão e o anel de foco (D-13) colapsa nas laterais (feedback do
+        // usuário). Aplica o padrão do projeto para botão de ação explícito:
+        // largura fixa (160dp, como os botões do banner) centralizada no cartão.
+        Row(horizontalArrangement = Arrangement.Center) {
             SecondaryButton(
                 text = stringResource(R.string.about_close),
                 onClick = onClose,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.width(160.dp),
             )
         }
     }
