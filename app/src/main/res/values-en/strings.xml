@@ -39,4 +39,9 @@
     <string name="toast_perm_granted">Overlay permission granted</string>
     <string name="toast_perm_denied">Overlay permission still denied</string>
     <string name="toast_locale_changed">Language changed</string>
+    <string name="about">About</string>
+    <string name="about_title">About TV Screen Control</string>
+    <string name="about_credits">Developed by @brutal-dev.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_close">Close</string>
 </resources>

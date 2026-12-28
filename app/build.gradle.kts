@@ -21,7 +21,10 @@ android {
         versionName = "1.1.0"
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true // BuildConfig.VERSION_NAME exibido no dialog Sobre
+    }
 
     testOptions {
         unitTests {

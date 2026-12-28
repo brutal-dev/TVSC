@@ -39,4 +39,9 @@
     <string name="toast_perm_granted">Permissão de sobreposição concedida</string>
     <string name="toast_perm_denied">Permissão de sobreposição ainda negada</string>
     <string name="toast_locale_changed">Idioma alterado</string>
+    <string name="about">Sobre</string>
+    <string name="about_title">Sobre o TV Screen Control</string>
+    <string name="about_credits">Desenvolvido por @brutal-dev.</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_close">Fechar</string>
 </resources>

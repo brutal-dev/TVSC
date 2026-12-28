@@ -41,6 +41,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.tvsc.ui.theme.Tv
@@ -465,6 +468,10 @@ fun LangSegment(
             val pulse = breathPulse(focused)
             Box(
                 (if (opt == "pt") firstOptionModifier else Modifier)
+                    // D-26: testTag por opção — o nó focado da opção é o Box
+                    // (focusable), não o Text interno; o tag dá handle
+                    // determinístico para a navegação D-pad nos testes.
+                    .testTag("lang-$opt")
                     .graphicsLayer { scaleX = scale; scaleY = scale }
                     .size(width = 46.dp, height = Tv.btnH)
                     .clip(RoundedCornerShape(Tv.radiusControl))
@@ -535,5 +542,47 @@ fun StatusChip(text: String, active: Boolean, modifier: Modifier = Modifier) {
             text, color = if (active) Tv.accent else Tv.textSecondary,
             fontSize = Tv.smallSp, fontWeight = FontWeight.Medium,
         )
+    }
+}
+
+/**
+ * Botão somente-ícone (topbar do hub): foco D-pad com o cue de painel da
+ * casa (D-13: escala + bbox translúcido + anel accent) e OK (KeyUp) para
+ * abrir — mesma convenção de [SecondaryButton]/[StepButton].
+ * [contentDescription] dá nome ao ícone para acessibilidade (TalkBack).
+ */
+@Composable
+fun IconButton(
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    var pressed by remember { mutableStateOf(false) }
+    val scale = focusScale(focused)
+    Box(
+        modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .size(Tv.stepSize)
+            .clip(RoundedCornerShape(Tv.radiusControl))
+            .then(focusPanelModifier(focused, RoundedCornerShape(Tv.radiusControl)))
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .semantics { this.contentDescription = contentDescription }
+            .onPreviewKeyEvent { e ->
+                when {
+                    (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyDown -> {
+                        pressed = true; true
+                    }
+                    (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyUp -> {
+                        pressed = false; onClick(); true
+                    }
+                    else -> false
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.graphicsLayer { alpha = if (pressed) 0.5f else 1f }) { icon() }
     }
 }

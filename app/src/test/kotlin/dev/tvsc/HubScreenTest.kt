@@ -29,6 +29,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import dev.tvsc.ui.hub.AboutDialogCard
 import dev.tvsc.ui.hub.HubScreen
 import dev.tvsc.ui.hub.HubViewModel
 import dev.tvsc.ui.hub.PermissionDialogCard
@@ -452,5 +453,56 @@ class HubScreenTest {
             vm.toggleSchedule()
             assertTrue(await { !vm.state.value.settings.scheduleEnabled })
         }
+    }
+
+    @Test
+    fun `sobre dialog mostra creditos de desenvolvimento e versao do apk`() {
+        lateinit var view: android.view.View
+        compose.setContent {
+            view = LocalView.current
+            AboutDialogCard(onClose = {})
+        }
+        compose.onNodeWithText("Sobre o TV Screen Control").assertIsDisplayed()
+        compose.onNodeWithText("Desenvolvido por @brutal-dev.").assertIsDisplayed()
+        compose.onNodeWithText("Versão 1.1.0").assertIsDisplayed()
+        compose.onNodeWithText("Fechar").assertIsDisplayed()
+        capture(view, "dialog-sobre.png")
+    }
+
+    @Test
+    fun `icone sobre na topbar abre o dialog de creditos`() {
+        val vm = HubViewModel(ApplicationProvider.getApplicationContext<Application>())
+        compose.setContent { HubScreen(vm) }
+        assertTrue(await { !vm.state.value.loading })
+        // Foco determinístico até o ícone (a tecla só alcança onPreviewKeyEvent
+        // na cadeia de foco): row 0 → UP (banner, row -1) → UP (topbar, âncora
+        // PT) → RIGHT (EN) → RIGHT (btn-sobre).
+        fun keyDown(code: Int) = androidx.compose.ui.input.key.KeyEvent(
+            android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code),
+        )
+        compose.onNodeWithTag("slider-brilho").performKeyPress(keyDown(android.view.KeyEvent.KEYCODE_DPAD_UP))
+        compose.waitForIdle()
+        compose.onNodeWithTag("btn-abrir-config").assertIsFocused()
+        compose.onNodeWithTag("btn-abrir-config").performKeyPress(keyDown(android.view.KeyEvent.KEYCODE_DPAD_UP))
+        compose.waitForIdle()
+        // D-26: o nó focado da topbar é o Box da opção (lang-pt/lang-en), não o
+        // Text interno — onNodeWithText("PT") pegava o filho e falhava no foco.
+        compose.onNodeWithTag("lang-pt").assertIsFocused()
+        compose.onNodeWithTag("lang-pt").performKeyPress(keyDown(android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
+        compose.waitForIdle()
+        compose.onNodeWithTag("lang-en").assertIsFocused()
+        compose.onNodeWithTag("lang-en").performKeyPress(keyDown(android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
+        compose.waitForIdle()
+        compose.onNodeWithTag("btn-sobre").assertIsFocused()
+        // Convenção de botão da casa: ação em KeyUp (Down marca o pressed).
+        compose.onNodeWithTag("btn-sobre").performKeyPress(keyDown(android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        compose.onNodeWithTag("btn-sobre").performKeyPress(
+            androidx.compose.ui.input.key.KeyEvent(
+                android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_DPAD_CENTER),
+            ),
+        )
+        compose.waitForIdle()
+        compose.onNodeWithText("Desenvolvido por @brutal-dev.").assertIsDisplayed()
+        compose.onNodeWithText("Versão 1.1.0").assertIsDisplayed()
     }
 }

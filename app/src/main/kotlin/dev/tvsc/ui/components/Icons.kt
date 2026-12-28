@@ -73,3 +73,13 @@ fun LockIcon(modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.
         drawRoundRect(color, topLeft = Offset(w * 0.2f, w * 0.45f), size = Size(w * 0.6f, w * 0.45f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.08f, w * 0.08f))
     }
 }
+
+@Composable
+fun InfoIcon(modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = Tv.accent) {
+    Canvas(modifier.size(14.dp)) {
+        val c = size.width / 2
+        drawCircle(color, radius = c * 0.85f, center = Offset(c, c), style = Stroke(width = c * 0.14f))
+        drawCircle(color, radius = c * 0.1f, center = Offset(c, c * 0.62f))
+        drawLine(color, Offset(c, c * 0.9f), Offset(c, c * 1.35f), strokeWidth = c * 0.14f, cap = StrokeCap.Round)
+    }
+}

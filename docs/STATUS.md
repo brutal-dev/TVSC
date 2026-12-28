@@ -193,6 +193,14 @@ User report on the TV: *"toda vez que eu abro as configurações da tvbox/androi
 - **Conclusion — no TVSC defect, no code change:** the escape paths require system privileges (`mCanAddInternalSystemWindow`; `isSystemApplicationOverlay()` + `mCanCreateSystemApplicationOverlay`); the other alert types (`TYPE_TOAST`, system overlays) are blocked for apps targeting 35. The effect disappears only while the system Settings window is on screen (when the user is adjusting TV settings, not viewing content) and returns automatically when it closes. Recorded in `docs/07-security.md` §9.
 - **Device state restored after diagnosis** (night mode off, intensity 0%, schedule on 20:00–05:00, overlay window removed at 0% effects, alarm chain intact) — verified via screenshots + `dumpsys window` / `dumpsys alarm`.
 
+## Post-release round 13 (2026-12-28): "About" dialog with development credits + APK version (user request)
+
+User request: an info icon opening a dialog with the development credits and the current APK version. Implemented red→green.
+
+- **Topbar (D-26):** new house-style `IconButton` (icon-only D-pad button: focus cue + KeyUp action, `contentDescription` for TalkBack) after the language segment, showing the new Canvas-drawn `InfoIcon`; testTag `btn-sobre`. The segment options got `lang-pt`/`lang-en` tags — the focused node of an option is its `Box` (focusable), not the inner `Text`, so the first draft's `onNodeWithText("PT").assertIsFocused()` failed (red); tags fixed it (green).
+- **Dialog:** `AboutDialog` / `AboutDialogCard` — same full-window pattern as `PermissionDialog` (audit F2): title, "Developed by @brutal-dev.", "Version %1$s" from `BuildConfig.VERSION_NAME` (`buildConfig = true` enabled in `app/build.gradle.kts`), close button. Strings pt + en (`about`, `about_title`, `about_credits`, `about_version`, `about_close`).
+- **Tests (red→green):** `sobre dialog mostra creditos de desenvolvimento e versao do apk` (card content + screenshot) and `icone sobre na topbar abre o dialog de creditos` (deterministic D-pad: row 0 → UP banner → UP topbar anchor → RIGHT → RIGHT → OK; the real `Dialog` window is visible to Robolectric semantics). Gate **61/61** (app 43 + core 18) + lint (0 errors) + `assembleDebug`. Version not bumped (release decision pending — would be 1.2.0).
+
 ## Open items
 - [x] **Retest on the TV** by the user (2026-12-17): approved — "everything working as expected" (positional/symmetric D-pad ↑/↓ navigation, toasts, language, overlay).
 - [x] **Release 1.0.0 on GitHub** (2026-12-17): public repo `brutal-dev/TVSC`, push of `main` (5 commits) and release `v1.0.0` with `TVSC-1.0.0-debug.apk` + installation instructions via LocalSend in the README and the release notes.
@@ -207,5 +215,6 @@ User report on the TV: *"toda vez que eu abro as configurações da tvbox/androi
 - [ ] Optional (not created): local release checklist — offer on demand.
 
 ## Next step
+- **Round 13 closed (2026-12-28):** "About" dialog with development credits + APK version implemented (info icon in topbar, D-26; red→green; gate 61/61 + lint + assemble); committed, pushed `main`. Version bump/release pending user decision (would be 1.2.0).
 - **Round 12 closed (2026-12-28):** user report diagnosed on-device — the overlay is force-hidden while the system Settings window is focused via AOSP's `SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS` policy (anti-overlay-jacking); no app-side workaround, no code change; documented in `docs/07-security.md` §9; device state restored after diagnosis.
 - **Round 11 closed (2026-12-22): 15-min time step (RF-03 revision) + version 1.1.0 implemented (red→green; gate 59/59 + lint + assemble); committed, pushed `main`, GitHub release `v1.1.0` + `TVSC-1.1.0-debug.apk`.** Pending optional items (user decisions): (1) hardening `ACTION_MY_PACKAGE_REPLACED` receiver (re-arm the chain after reinstall/update without opening the app — the only proven gap); (2) install `TVSC-1.1.0-debug.apk` on the user's box (update does NOT cancel the chain) + optional 07:00 exit follow-up; (3) remaining manual §3 items (startup ≤3 s, CPU idle, TalkBack). No steps inside the SDLC (closed at Stage 7).

@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Android%20TV-API%2028%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android TV API 28+">
   <img src="https://img.shields.io/badge/Kotlin-2.2.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.2.0">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square" alt="Jetpack Compose">
-  <img src="https://img.shields.io/badge/tests-59%20passing-brightgreen?style=flat-square" alt="59 tests passing">
+  <img src="https://img.shields.io/badge/tests-61%20passing-brightgreen?style=flat-square" alt="61 tests passing">
   <img src="https://img.shields.io/badge/WCAG-2.2%20AA-1F6FEB?style=flat-square" alt="WCAG 2.2 AA">
   <img src="https://img.shields.io/badge/i18n-pt--BR%20%2B%20EN-4DA3FF?style=flat-square" alt="pt-BR + English">
   <img src="https://img.shields.io/badge/privacy-no%20internet%20or%20telemetry-lightgrey?style=flat-square" alt="No internet, no telemetry">
@@ -77,7 +77,7 @@ Requires JDK 21 + Android SDK. Full gate:
 gradlew.bat :app:testDebugUnitTest :core:test :app:assembleDebug :app:lintDebug
 ```
 
-59 unit tests (Robolectric/compose-test), 0 failures (post-SDLC rounds D-07…D-25; the 1.0.0 release shipped with 52).
+61 unit tests (Robolectric/compose-test), 0 failures (post-SDLC rounds D-07…D-26; the 1.0.0 release shipped with 52).
 
 ## License
 

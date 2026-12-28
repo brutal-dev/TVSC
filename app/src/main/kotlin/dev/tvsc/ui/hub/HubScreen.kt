@@ -51,9 +51,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.tvsc.BuildConfig
 import dev.tvsc.R
 import dev.tvsc.core.STEP_MINUTES
 import dev.tvsc.ui.components.ClockIcon
+import dev.tvsc.ui.components.IconButton
+import dev.tvsc.ui.components.InfoIcon
 import dev.tvsc.ui.components.LangSegment
 import dev.tvsc.ui.components.LockIcon
 import dev.tvsc.ui.components.MoonIcon
@@ -74,6 +77,9 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
     val state by vm.state.collectAsState()
     val context = LocalContext.current
     var showPermDialog by remember { mutableStateOf(false) }
+    // Dialog Sobre (créditos de desenvolvimento + versão do APK), aberto
+    // pelo ícone de informações na topbar.
+    var showAboutDialog by remember { mutableStateOf(false) }
     // RF-08/D-07/D-14: foco inicial no primeiro controle — sem ele as setas do
     // D-pad não têm ponto de partida e nada responde na TV. Retry: em dispositivo
     // real o primeiro pedido pode rodar antes do nó estar anexado (v2rayNG#6285).
@@ -272,6 +278,12 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
                     onSelect = { feedback(); vm.setLocale(if (it == "en") "en" else "pt-BR") },
                     firstOptionModifier = anchorModifier(-2),
                 )
+                Spacer(Modifier.width(16.dp))
+                IconButton(
+                    contentDescription = stringResource(R.string.about),
+                    onClick = { feedback(); showAboutDialog = true },
+                    modifier = Modifier.testTag("btn-sobre"),
+                ) { InfoIcon() }
             }
 
             /* Banner condicional de permissão */
@@ -463,6 +475,11 @@ fun HubScreen(vm: HubViewModel, modifier: Modifier = Modifier) {
             onCancel = { showPermDialog = false },
         )
     }
+
+    /* Dialog Sobre (créditos + versão do APK) */
+    if (showAboutDialog) {
+        AboutDialog(onClose = { showAboutDialog = false })
+    }
 }
 
 @Composable
@@ -583,6 +600,58 @@ internal fun PermissionDialogCard(onGrant: () -> Unit, onCancel: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PrimaryButton(text = stringResource(R.string.grant), onClick = onGrant, modifier = Modifier.weight(1f))
             SecondaryButton(text = stringResource(R.string.cancel), onClick = onCancel, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun AboutDialog(onClose: () -> Unit) {
+    Dialog(
+        // Mesmo padrão do PermissionDialog (Auditoria F2): janela de tela
+        // cheia para o scrim cobrir a tela inteira.
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        onDismissRequest = onClose,
+    ) {
+        Box(Modifier.fillMaxSize().background(Tv.surface.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
+            AboutDialogCard(onClose)
+        }
+    }
+}
+
+/** Cartão do dialog Sobre (créditos + versão; renderizável isoladamente para testes). */
+@Composable
+internal fun AboutDialogCard(onClose: () -> Unit) {
+    Column(
+        Modifier
+            .clip(RoundedCornerShape(Tv.radiusCard))
+            .background(Tv.raised)
+            .border(2.dp, Tv.border, RoundedCornerShape(Tv.radiusCard))
+            .padding(Tv.pad)
+            .width(450.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            InfoIcon()
+            Spacer(Modifier.width(12.dp))
+            Text(
+                stringResource(R.string.about_title),
+                color = Tv.textPrimary, fontSize = Tv.headingSp, fontWeight = FontWeight.Bold,
+                fontFamily = Tv.titleFont,
+            )
+        }
+        Spacer(Modifier.height(Tv.gapInner))
+        Text(stringResource(R.string.about_credits), color = Tv.textSecondary, fontSize = Tv.smallSp)
+        Spacer(Modifier.height(Tv.gapInner))
+        Text(
+            stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+            color = Tv.textSecondary, fontSize = Tv.smallSp,
+        )
+        Spacer(Modifier.height(Tv.gapInner))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SecondaryButton(
+                text = stringResource(R.string.about_close),
+                onClick = onClose,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
